@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%239C2F5F'/%3E%3Cpath d='M11 13v2M21 13v2M10.5 19c1.4 1.8 3.2 2.6 5.5 2.6s4.1-.8 5.5-2.6' stroke='white' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap">
+<style>
+:root{--ink:#1F1A1C;--mut:#6E6367;--acc:#9C2F5F;--bg:#FBF6F4;--line:#F0E6E6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:'Geist',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--acc)}
+.wrap{max-width:1180px;margin:0 auto;padding:40px clamp(16px,4vw,40px) 80px}
+.top{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;text-decoration:none;color:var(--ink)}
+.dot{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#C2557F,#7A2049)}
+nav a{text-decoration:none;font-weight:600;font-size:14px;color:var(--ink);padding:10px 16px;border-radius:20px;border:1px solid var(--line);background:#fff}
+nav a.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+h1{font-size:clamp(34px,5vw,56px);letter-spacing:-.04em;line-height:1.02;margin:44px 0 12px;font-weight:700}
+.lead{font-size:17px;color:var(--mut);max-width:560px;line-height:1.5;margin:0}
+.phones{display:flex;gap:48px;flex-wrap:wrap;margin-top:44px;justify-content:center}
+.ph{display:flex;flex-direction:column;align-items:center;gap:16px}
+.frame{width:390px;height:844px;border-radius:48px;overflow:hidden;background:#fff;box-shadow:0 0 0 10px #1F1A1C,0 30px 70px rgba(31,26,28,.25)}
+.frame iframe{width:100%;height:100%;border:0;display:block}
+.cap{text-align:center}.cap b{display:block;font-size:17px}.cap span{font-size:14px;color:var(--mut)}
+.btn{display:inline-block;background:var(--acc);color:#fff;text-decoration:none;font-weight:600;font-size:14px;padding:12px 20px;border-radius:24px}
+.grid{display:flex;flex-wrap:wrap;gap:36px;margin-top:36px;align-items:flex-start}
+.card{display:flex;flex-direction:column;gap:10px}
+.card .lbl{font-weight:600;font-size:14px;display:flex;justify-content:space-between;gap:8px}
+.card .lbl a{font-weight:500;font-size:13px}
+.shot{width:390px;border-radius:28px;overflow:hidden;background:#fff;box-shadow:0 10px 30px rgba(31,26,28,.10)}
+.shot iframe{width:390px;border:0;display:block}
+foot,footer{margin-top:64px;font-size:13px;color:var(--mut)}
+@media (max-width:460px){.frame{width:calc(100vw - 52px);height:calc((100vw - 52px)*2.164)}.shot,.shot iframe{width:calc(100vw - 32px)}}
+</style><title>Sokkai · All screens</title></head><body><div class="wrap"><header class="top"><a class="brand" href="./"><span class="dot"></span>Sokkai</a><nav style="display:flex;gap:8px"><a href="./">Prototype</a><a href="screens.html" class=on>All screens</a></nav></header>
+<h1>All screens</h1><p class="lead">The 10 static design screens: Today for each life stage, Session, You, Kai, Explore, the Week home and History.</p>
+<div class="grid"><div class="card"><div class="lbl">Today · Cycle<a href="screens/today.html">Open</a></div><div class="shot"><iframe src="screens/today.html" style="height:1570px" title="Today · Cycle" loading="lazy" scrolling="no"></iframe></div></div><div class="card"><div class="lbl">Today · Pregnancy<a href="screens/today-pregnant.html">Open</a></div><div class="shot"><iframe src="screens/today-pregnant.html" style="height:1620px" title="Today · Pregnancy" loading="lazy" scrolling="no"></iframe></div></div><div class="card"><div class="lbl">Today · Menopause<a href="screens/today-meno.html">Open</a></div><div class="shot"><iframe src="screens/today-meno.html" style="height:1570px" title="Today · Menopause" loading="lazy" scrolling="no"></iframe></div></div><div class="card"><div class="lbl">Session<a href="screens/session.html">Open</a></div><div class="shot"><iframe src="screens/session.html" style="height:844px" title="Session" loading="lazy" scrolling="no"></iframe></div></div><div class="card"><div class="lbl">You<a href="screens/you.html">Open</a></div><div class="shot"><iframe src="screens/you.html" style="height:1208px" title="You" loading="lazy" scrolling="no"></iframe></div></div><div class="card"><div class="lbl">Kai<a href="screens/kai.html">Open</a></div><div class="shot"><iframe src="screens/kai.html" style="height:844px" title="Kai" loading="lazy" scrolling="no"></iframe></div></div><div class="card"><div class="lbl">Explore<a href="screens/programs.html">Open</a></div><div class="shot"><iframe src="screens/programs.html" style="height:1731px" title="Explore" loading="lazy" scrolling="no"></iframe></div></div><div class="card"><div class="lbl">Your week<a href="screens/week.html">Open</a></div><div class="shot"><iframe src="screens/week.html" style="height:1290px" title="Your week" loading="lazy" scrolling="no"></iframe></div></div><div class="card"><div class="lbl">History · Week<a href="screens/history-week.html">Open</a></div><div class="shot"><iframe src="screens/history-week.html" style="height:1101px" title="History · Week" loading="lazy" scrolling="no"></iframe></div></div><div class="card"><div class="lbl">History · Month<a href="screens/history-month.html">Open</a></div><div class="shot"><iframe src="screens/history-month.html" style="height:1060px" title="History · Month" loading="lazy" scrolling="no"></iframe></div></div></div><footer>Sokkai · “Your day, in pictures” design concept. Photos are placeholders for the prototype. Kai is shown as a concept and is not medical advice.</footer></div></body></html>

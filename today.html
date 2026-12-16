@@ -1,0 +1,991 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sokkai · Today home (interactive)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap">
+
+
+<style>
+body{margin:0}
+a{color:#9C2F5F}a:hover{color:#7A2049}
+button{cursor:pointer}
+@keyframes au{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes sheetIn{from{transform:translateY(100%)}to{transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes pop{0%{transform:scale(.7)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,14px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(156,47,95,.45)}50%{box-shadow:0 0 0 8px rgba(156,47,95,0)}}
+.au{animation:au .5s cubic-bezier(.2,.8,.2,1) both}
+.fade{animation:fadeIn .25s ease both}
+.sheet{animation:sheetIn .42s cubic-bezier(.2,.8,.2,1) both}
+.pop{animation:pop .38s ease both}
+.pulse{animation:pulse 1.6s ease infinite}
+.tap{transition:transform .15s ease,background-color .25s ease,color .25s ease}.tap:active{transform:scale(.95)}
+.lift{transition:transform .2s ease,box-shadow .2s ease}.lift:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(31,26,28,.08)}
+.scroll{scrollbar-width:none}.scroll::-webkit-scrollbar{display:none}
+.bar{transition:background-color .35s ease,height .5s ease,width .6s ease}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<style>html,body{margin:0}</style>
+</head>
+<body>
+<div id="app"></div>
+<template id="view">
+
+<div style="width: 100%; height: 100vh; position: relative; overflow: hidden; background: #FBF6F4; color: #1F1A1C; font-family: 'Geist', sans-serif; display: flex; flex-direction: column">
+
+  <div class="scroll" ref="{{scrollRef}}" style="flex: 1; overflow-y: auto; overflow-x: hidden">
+    <div style="max-width: 1040px; margin: 0 auto; padding: 22px clamp(16px, 3vw, 32px) 210px; box-sizing: border-box">
+
+<!-- ================= TODAY (option A home) ================= -->
+<sc-if value="{{isHomeToday}}" hint-placeholder-val="{{ true }}">
+      <div class="au" style="display: flex; flex-direction: column; gap: 18px">
+        <header style="display: flex; justify-content: space-between; align-items: center; padding: 0 4px">
+          <span style="font-size: 14px; font-weight: 500; color: #6E6367">Friday, 13 November</span>
+          <div style="display: flex; align-items: center; gap: 8px">
+            <button class="tap" onClick="{{histAll}}" style="height: 40px; padding: 0 14px 0 12px; border-radius: 20px; background: #FFFFFF; border: 1px solid #F0E6E6; display: flex; align-items: center; gap: 6px; color: #1F1A1C; font: 600 13px 'Geist', sans-serif"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9C2F5F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>History</button>
+            <button class="tap" aria-label="You" onClick="{{navYou}}" style="width: 40px; height: 40px; border-radius: 50%; border: 0; background: #F1DCE2; color: #1F1A1C; font: 600 13px 'Geist', sans-serif">KD</button>
+          </div>
+        </header>
+        <section style="display: flex; flex-direction: column; gap: 12px; padding: 0 4px">
+          <h1 style="margin: 0; font-weight: 600; font-size: clamp(30px, 5vw, 40px); line-height: 1.05; letter-spacing: -0.035em">Good afternoon,<br>Kodx</h1>
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap">
+            <button class="tap" onClick="{{openStage}}" style="display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px 0 10px; border-radius: 18px; background: #FFFFFF; border: 1px solid #F0E6E6; color: #1F1A1C; font: 500 13px 'Geist', sans-serif"><span style="width: 8px; height: 8px; border-radius: 4px; background: #9C2F5F"></span>{{st.chip}}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6E6367" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+            <span style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #6E6367"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="8.5" fill="none" stroke="#F0E6E6" stroke-width="3"/><circle class="bar" cx="11" cy="11" r="8.5" fill="none" stroke="#9C2F5F" stroke-width="3" stroke-linecap="round" stroke-dasharray="{{ringDash}}" transform="rotate(-90 11 11)"/></svg>{{doneCount}}</span>
+          </div>
+        </section>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start">
+          <article class="lift au" style="flex: 1 1 320px; background: #FFFFFF; border-radius: 28px; overflow: hidden; display: flex; flex-direction: column; animation-delay: 60ms">
+            <button onClick="{{openHero}}" aria-label="Open session" style="border: 0; padding: 0; background: #D9CFC4; display: block"><img src="{{hero.img}}" alt="" style="width: 100%; aspect-ratio: 16 / 11; display: block; object-fit: cover; object-position: {{hero.pos}}"></button>
+            <div style="padding: 16px 18px 18px; display: flex; justify-content: space-between; align-items: flex-end; gap: 12px">
+              <div style="display: flex; flex-direction: column; gap: 4px">
+                <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.06em; color: #9C2F5F">{{heroLabel}}</span>
+                <span style="font-size: 22px; font-weight: 600; letter-spacing: -0.02em">{{hero.title}}</span>
+                <span style="font-size: 13px; color: #6E6367">{{heroSub}}</span>
+              </div>
+              <button class="tap" onClick="{{openHero}}" aria-label="Start session" style="width: 48px; height: 48px; border-radius: 50%; border: 0; flex-shrink: 0; background: {{heroBtnBg}}; display: flex; align-items: center; justify-content: center">
+                <sc-if value="{{heroTodo}}" hint-placeholder-val="{{ true }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg></sc-if>
+                <sc-if value="{{heroDone}}" hint-placeholder-val="{{ false }}"><span class="pop" style="display: flex"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9C2F5F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span></sc-if>
+              </button>
+            </div>
+          </article>
+
+          <div style="flex: 1 1 320px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+            <article class="au" style="background: #9C2F5F; color: #FFFFFF; border-radius: 28px; padding: 18px 16px; display: flex; flex-direction: column; gap: 14px; justify-content: space-between; animation-delay: 120ms">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin: -8px -6px -8px 0">
+                <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.06em; color: #F7D4E2">CHECK-IN</span>
+                <button class="tap" onClick="{{histMood}}" aria-label="Mood history" style="width: 36px; height: 36px; border-radius: 50%; border: 0; background: rgba(255,255,255,0.16); display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg></button>
+              </div>
+              <sc-if value="{{moodNone}}" hint-placeholder-val="{{ true }}"><span style="font-size: 20px; font-weight: 600; line-height: 1.15; letter-spacing: -0.02em">{{checkQ}}</span></sc-if>
+              <sc-if value="{{moodLogged}}" hint-placeholder-val="{{ false }}"><span class="pop" style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; color: #F7D4E2">Logged</span><span style="font-size: 24px; font-weight: 600; letter-spacing: -0.02em">{{moodText}}</span></span></sc-if>
+              <div style="display: flex; justify-content: space-between">
+                <sc-for list="{{moodDots}}" as="m" hint-placeholder-count="5">
+                  <button class="{{m.cls}}" aria-label="{{m.label}}" title="{{m.label}}" onClick="{{m.pick}}" style="width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid #F7D4E2; background: {{m.bg}}; padding: 0"></button>
+                </sc-for>
+              </div>
+            </article>
+
+            <article class="au" style="background: #FFFFFF; border-radius: 28px; overflow: hidden; display: flex; flex-direction: column; animation-delay: 160ms">
+              <img src="{{st.lunchImg}}" alt="" style="width: 100%; aspect-ratio: 1; display: block; object-fit: cover; background: #F1E4E8">
+              <div style="padding: 10px 14px 14px; display: flex; flex-direction: column; gap: 2px">
+                <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; color: #6E6367">1 PM · LUNCH</span>
+                <span style="font-size: 15px; font-weight: 600">{{st.lunch}}</span>
+                <button class="tap" onClick="{{toggleLunch}}" style="align-self: flex-start; margin-top: 4px; height: 30px; padding: 0 12px; border-radius: 15px; border: 1px solid #F0E6E6; background: #FFFFFF; color: #9C2F5F; font: 600 12px 'Geist', sans-serif">{{lunchBtn}}</button>
+              </div>
+            </article>
+
+            <article class="au" style="background: #FFFFFF; border-radius: 28px; padding: 18px 16px; display: flex; flex-direction: column; gap: 12px; justify-content: space-between; animation-delay: 200ms">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin: -8px -6px -8px 0">
+                <span style="display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; color: #6E6367"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9C2F5F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/></svg>WATER</span>
+                <button class="tap" onClick="{{histWater}}" aria-label="Water history" style="width: 36px; height: 36px; border-radius: 50%; border: 0; background: #F5ECEC; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9C2F5F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg></button>
+              </div>
+              <span style="font-size: 40px; font-weight: 600; letter-spacing: -0.04em; line-height: 1">{{water}}<span style="font-size: 18px; color: #6E6367">/8</span></span>
+              <div style="display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 3px">
+                <sc-for list="{{waterBars}}" as="b" hint-placeholder-count="8"><span class="bar" style="height: 22px; border-radius: 4px; background: {{b.bg}}"></span></sc-for>
+              </div>
+              <button class="tap" onClick="{{addWater}}" style="height: 40px; border-radius: 20px; border: 1px solid #F0E6E6; background: transparent; color: #1F1A1C; font: 600 13px 'Geist', sans-serif">{{waterBtn}}</button>
+            </article>
+
+            <sc-if value="{{readImg}}" hint-placeholder-val="{{ true }}">
+            <article class="au lift" style="background: #FFFFFF; border-radius: 28px; overflow: hidden; display: flex; flex-direction: column; animation-delay: 240ms">
+              <img src="{{st.readImg}}" alt="" style="width: 100%; aspect-ratio: 1; display: block; object-fit: cover; background: #F1E4E8">
+              <div style="padding: 10px 14px 14px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; color: #6E6367">{{st.readLabel}}</span><span style="font-size: 15px; font-weight: 600; line-height: 1.2">{{st.readTitle}}</span></div>
+            </article>
+            </sc-if>
+            <sc-if value="{{readWeeks}}" hint-placeholder-val="{{ false }}">
+            <article class="au" style="background: #FFFFFF; border-radius: 28px; overflow: hidden; display: flex; flex-direction: column; animation-delay: 240ms">
+              <div style="width: 100%; aspect-ratio: 1; background: #F6DDE7; box-sizing: border-box; padding: 16px; display: flex; flex-direction: column; justify-content: space-between"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#9C2F5F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 12h.01"/><path d="M15 12h.01"/><path d="M10 16c.5.3 1.2.5 2 .5s1.5-.2 2-.5"/><path d="M19 6.3a9 9 0 0 1 1.8 3.9 2 2 0 0 1 0 3.6 9 9 0 0 1-17.6 0 2 2 0 0 1 0-3.6A9 9 0 0 1 12 3c2 0 3.5 1.1 3.5 2.5s-.9 2.5-2 2.5c-.8 0-1.5-.4-1.5-1"/></svg><span style="display: flex; align-items: baseline; gap: 6px; color: #7A2049"><b style="font-size: 56px; font-weight: 600; letter-spacing: -0.05em; line-height: 0.9">24</b><span style="font-size: 14px; font-weight: 600">weeks</span></span></div>
+              <div style="padding: 10px 14px 14px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; color: #6E6367">{{st.readLabel}}</span><span style="font-size: 15px; font-weight: 600; line-height: 1.2">{{st.readTitle}}</span></div>
+            </article>
+            </sc-if>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: stretch">
+          <button class="au lift" onClick="{{openWind}}" style="flex: 1 1 320px; border: 0; text-align: left; background: #FFFFFF; border-radius: 24px; overflow: hidden; display: flex; align-items: center; gap: 14px; padding: 0 16px 0 0; font-family: 'Geist', sans-serif; color: #1F1A1C; animation-delay: 280ms">
+            <img src="{{windImg}}" alt="" style="width: 96px; height: 96px; flex-shrink: 0; display: block; object-fit: cover; object-position: {{windPos}}; background: #F1E4E8">
+            <span style="flex: 1; display: flex; flex-direction: column; gap: 3px"><span style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; color: #6E6367">9:30 PM · WIND DOWN</span><span style="font-size: 15px; font-weight: 600; line-height: 1.2">{{windTitle}}</span><span style="font-size: 12px; color: #6E6367">{{windMins}}</span></span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6E6367" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+          <section class="au" style="flex: 1 1 320px; background: #FFFFFF; border-radius: 24px; padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 12px; animation-delay: 320ms">
+            <h2 style="margin: 0; font-weight: 600; font-size: 17px; letter-spacing: -0.01em">Done today</h2>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px">
+              <sc-for list="{{done}}" as="d" hint-placeholder-count="2">
+                <span class="{{d.cls}}" style="display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px 0 6px; border-radius: 18px; background: #FBEFF3; font-size: 13px; font-weight: 500"><span style="width: 24px; height: 24px; border-radius: 50%; background: #9C2F5F; flex-shrink: 0; display: flex; align-items: center; justify-content: center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>{{d.label}}</span>
+              </sc-for>
+            </div>
+          </section>
+        </div>
+      </div>
+</sc-if>
+
+<!-- ================= WEEK (option B home) ================= -->
+<sc-if value="{{isHomeWeek}}" hint-placeholder-val="{{ false }}">
+      <div class="au" style="display: flex; flex-direction: column; gap: 16px">
+        <header style="display: flex; justify-content: space-between; align-items: flex-start; padding: 0 4px">
+          <div style="display: flex; flex-direction: column; gap: 4px">
+            <span style="font-size: 14px; color: #6E6367">9 – 15 November</span>
+            <h1 style="margin: 0; font-weight: 800; font-size: clamp(34px, 5vw, 44px); letter-spacing: -0.045em; line-height: 1">Your week</h1>
+          </div>
+          <button class="tap" aria-label="You" onClick="{{navYou}}" style="width: 44px; height: 44px; border-radius: 50%; overflow: hidden; border: 0; padding: 0; flex-shrink: 0"><img src="img/ce-curly-portrait.jpg" alt="" style="width: 100%; height: 100%; display: block; object-fit: cover; object-position: 50% 25%"></button>
+        </header>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start">
+          <section class="au" style="flex: 1 1 340px; background: #FFFFFF; border-radius: 28px; padding: 16px 14px 14px; display: flex; flex-direction: column; gap: 12px; animation-delay: 60ms">
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 0 4px">
+              <span style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600"><span style="width: 8px; height: 8px; border-radius: 4px; background: #9C2F5F"></span>Cycle · Period Wed – Sun</span>
+              <span style="font-size: 12px; color: #6E6367">Tap a day</span>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 8px">
+              <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px">
+                <sc-for list="{{wkStrip}}" as="w" hint-placeholder-count="7">
+                  <button class="{{w.cls}}" onClick="{{w.pick}}" style="height: 54px; border: 0; border-radius: 16px; background: {{w.bg}}; color: {{w.fg}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-family: 'Geist', sans-serif"><span style="font-size: 11px; color: {{w.lfg}}">{{w.d}}</span><b style="font-size: 17px; font-weight: 700">{{w.n}}</b></button>
+                </sc-for>
+              </div>
+              <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; align-items: center; padding: 0 2px">
+                <span style="grid-column: span 2; height: 3px; border-radius: 2px; background: #F0E6E6; margin: 0 6px"></span>
+                <span style="grid-column: span 5; height: 5px; border-radius: 3px; background: #9C2F5F; margin: 0 6px"></span>
+              </div>
+            </div>
+            <div style="display: flex; gap: 12px; padding-top: 4px">
+              <div style="width: 96px; flex-shrink: 0; border-radius: 22px; background: #FBEFF3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 14px 0">
+                <div style="position: relative; width: 70px; height: 70px">
+                  <svg width="70" height="70" viewBox="0 0 70 70" aria-hidden="true"><circle cx="35" cy="35" r="29" fill="none" stroke="#F6DDE7" stroke-width="7"/><circle class="bar" cx="35" cy="35" r="29" fill="none" stroke="#9C2F5F" stroke-width="7" stroke-linecap="round" stroke-dasharray="{{wRing}}" transform="rotate(-90 35 35)"/></svg>
+                  <b style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 800; letter-spacing: -0.03em">{{wScore}}</b>
+                </div>
+                <span style="font-size: 10px; font-weight: 700; letter-spacing: 0.1em; color: #6E6367">{{wScoreLabel}}</span>
+              </div>
+              <div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+                <span style="font-size: 12px; font-weight: 500; color: #6E6367">{{wDate}}</span>
+                <span style="display: flex; align-items: baseline; gap: 6px; color: #9C2F5F; padding-bottom: 6px"><b style="font-size: 28px; font-weight: 800; letter-spacing: -0.04em">{{wDay}}</b><span style="font-size: 14px; font-weight: 600">{{wPhase}}</span></span>
+                <sc-for list="{{wkRows}}" as="r" hint-placeholder-count="3">
+                  <button class="tap" onClick="{{r.act}}" style="display: flex; align-items: center; gap: 10px; padding: 8px 0; border: 0; border-top: 1px solid #F3E9EA; background: transparent; color: #1F1A1C; text-align: left; font-family: 'Geist', sans-serif">
+                    <span style="width: 32px; height: 32px; border-radius: 10px; background: #F6DDE7; flex-shrink: 0; display: flex; align-items: center; justify-content: center">
+                      <sc-if value="{{r.isMood}}" hint-placeholder-val="{{ true }}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#9C2F5F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/></svg></sc-if><sc-if value="{{r.isMove}}" hint-placeholder-val="{{ false }}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#9C2F5F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></svg></sc-if><sc-if value="{{r.isFood}}" hint-placeholder-val="{{ false }}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#9C2F5F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></sc-if>
+                    </span>
+                    <span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 11px; color: #6E6367">{{r.label}}</span><b style="font-size: 14px; font-weight: 700">{{r.val}}</b></span>
+                    <sc-if value="{{r.isDone}}" hint-placeholder-val="{{ true }}"><span class="pop" style="width: 24px; height: 24px; border-radius: 50%; background: #9C2F5F; flex-shrink: 0; display: flex; align-items: center; justify-content: center"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span></sc-if>
+                    <sc-if value="{{r.isNext}}" hint-placeholder-val="{{ false }}"><span style="width: 24px; height: 24px; border-radius: 50%; border: 3px solid #9C2F5F; box-sizing: border-box; flex-shrink: 0"></span></sc-if>
+                    <sc-if value="{{r.isTodo}}" hint-placeholder-val="{{ false }}"><span style="width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid #D9A6BC; box-sizing: border-box; flex-shrink: 0"></span></sc-if>
+                  </button>
+                </sc-for>
+              </div>
+            </div>
+          </section>
+
+          <div style="flex: 1 1 340px; display: flex; flex-direction: column; gap: 12px">
+            <section class="au" style="background: #FFFFFF; border-radius: 24px; padding: 14px 16px; display: flex; align-items: center; gap: 12px; animation-delay: 100ms">
+              <span aria-hidden="true" style="width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, #C2557F, #7A2049); flex-shrink: 0; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9.5v1.5"/><path d="M15 9.5v1.5"/><path d="M8.5 14.5c1 1.3 2.2 1.9 3.5 1.9s2.5-.6 3.5-1.9"/><path d="M19 3.5v3" stroke="#F3A9C6" stroke-width="1.6"/><path d="M17.5 5h3" stroke="#F3A9C6" stroke-width="1.6"/></svg></span>
+              <span style="flex: 1; font-size: 14px; line-height: 1.4">I kept your period days gentle and moved strength to Tuesday.</span>
+              <button class="tap" onClick="{{openWhy}}" style="border: 0; background: transparent; padding: 8px 0; color: #9C2F5F; font: 600 13px 'Geist', sans-serif; text-decoration: underline; flex-shrink: 0">See why</button>
+            </section>
+
+            <div style="display: flex; justify-content: space-between; align-items: baseline; padding: 4px 4px 0">
+              <h2 style="margin: 0; font-weight: 800; font-size: 26px; letter-spacing: -0.04em">For you today</h2>
+              <span style="font-size: 13px; color: #6E6367">Fri 13</span>
+            </div>
+            <div role="tablist" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 26px; background: #FFFFFF">
+              <button class="tap" role="tab" onClick="{{toTMood}}" style="height: 46px; border-radius: 23px; border: 0; background: {{ttm.bg}}; color: {{ttm.fg}}; font: 700 15px 'Geist', sans-serif; display: flex; align-items: center; justify-content: center; gap: 7px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/></svg>Mood</button>
+              <button class="tap" role="tab" onClick="{{toTMove}}" style="height: 46px; border-radius: 23px; border: 0; background: {{ttv.bg}}; color: {{ttv.fg}}; font: 700 15px 'Geist', sans-serif; display: flex; align-items: center; justify-content: center; gap: 7px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></svg>Move</button>
+              <button class="tap" role="tab" onClick="{{toTFood}}" style="height: 46px; border-radius: 23px; border: 0; background: {{ttf.bg}}; color: {{ttf.fg}}; font: 700 15px 'Geist', sans-serif; display: flex; align-items: center; justify-content: center; gap: 7px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>Nourish</button>
+            </div>
+
+            <sc-if value="{{tabMood}}" hint-placeholder-val="{{ true }}">
+            <article class="au" style="background: #FFFFFF; border-radius: 28px; padding: 10px 10px 16px; display: flex; flex-direction: column; gap: 14px">
+              <div style="position: relative; height: 200px; border-radius: 22px; overflow: hidden; background: #3A2A22"><img src="img/p3-breathe.jpg" alt="Woman breathing calmly" style="width: 100%; height: 100%; display: block; object-fit: cover; object-position: 30% 40%">
+                <button class="tap" onClick="{{openKai}}" style="position: absolute; right: 10px; top: 10px; height: 44px; padding: 0 14px 0 5px; border-radius: 22px; border: 0; background: rgba(255,255,255,0.92); color: #1F1A1C; display: flex; align-items: center; gap: 8px; font: 700 14px 'Geist', sans-serif"><span aria-hidden="true" style="width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #C2557F, #7A2049); flex-shrink: 0; display: flex; align-items: center; justify-content: center"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9.5v1.5"/><path d="M15 9.5v1.5"/><path d="M8.5 14.5c1 1.3 2.2 1.9 3.5 1.9s2.5-.6 3.5-1.9"/><path d="M19 3.5v3" stroke="#F3A9C6" stroke-width="1.6"/><path d="M17.5 5h3" stroke="#F3A9C6" stroke-width="1.6"/></svg></span>Ask Kai</button></div>
+              <div style="padding: 0 8px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12px; font-weight: 700; letter-spacing: 0.1em; color: #9C2F5F">UP NEXT · MOOD</span><span style="font-size: 24px; font-weight: 800; letter-spacing: -0.04em; line-height: 1.1">How are you today?</span><span style="font-size: 14px; line-height: 1.45; color: #6E6367">Day 3 can feel flat or teary. That’s normal, and it passes in a day or two.</span></div>
+              <div style="padding: 4px 8px 0"><button class="tap" onClick="{{openCheckin}}" style="width: 100%; height: 54px; border-radius: 27px; border: 0; background: #9C2F5F; color: #FFFFFF; display: flex; align-items: center; justify-content: center; gap: 8px; font: 700 16px 'Geist', sans-serif"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/></svg>{{checkBtn}}</button></div>
+            </article>
+            </sc-if>
+            <sc-if value="{{tabMove}}" hint-placeholder-val="{{ false }}">
+            <article class="au" style="background: #FFFFFF; border-radius: 28px; padding: 10px 10px 16px; display: flex; flex-direction: column; gap: 14px">
+              <div style="height: 200px; border-radius: 22px; overflow: hidden; background: #D9CFC4"><img src="{{hero.img}}" alt="" style="width: 100%; height: 100%; display: block; object-fit: cover; object-position: {{hero.pos}}"></div>
+              <div style="padding: 0 8px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12px; font-weight: 700; letter-spacing: 0.1em; color: #9C2F5F">UP NEXT · MOVE · 3 PM</span><span style="font-size: 24px; font-weight: 800; letter-spacing: -0.04em; line-height: 1.1">{{hero.title}}</span><span style="font-size: 14px; line-height: 1.45; color: #6E6367">{{heroSub}}. Kept gentle for your period.</span></div>
+              <div style="padding: 4px 8px 0"><button class="tap" onClick="{{openHero}}" style="width: 100%; height: 54px; border-radius: 27px; border: 0; background: #9C2F5F; color: #FFFFFF; display: flex; align-items: center; justify-content: center; gap: 8px; font: 700 16px 'Geist', sans-serif"><svg width="16" height="16" viewBox="0 0 24 24" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>Start session</button></div>
+            </article>
+            </sc-if>
+            <sc-if value="{{tabFood}}" hint-placeholder-val="{{ false }}">
+            <article class="au" style="background: #FFFFFF; border-radius: 28px; padding: 10px 10px 16px; display: flex; flex-direction: column; gap: 14px">
+              <div style="height: 200px; border-radius: 22px; overflow: hidden; background: #D9CFC4"><img src="img/f-salmon.jpg" alt="Salmon with greens" style="width: 100%; height: 100%; display: block; object-fit: cover"></div>
+              <div style="padding: 0 8px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12px; font-weight: 700; letter-spacing: 0.1em; color: #9C2F5F">UP NEXT · DINNER · 7 PM</span><span style="font-size: 24px; font-weight: 800; letter-spacing: -0.04em; line-height: 1.1">Salmon &amp; greens</span><span style="font-size: 14px; line-height: 1.45; color: #6E6367">Iron and omega-3 to help with tiredness on day 3.</span></div>
+              <div style="padding: 4px 8px 0"><button class="tap" onClick="{{toggleDinner}}" style="width: 100%; height: 54px; border-radius: 27px; border: 0; background: #9C2F5F; color: #FFFFFF; display: flex; align-items: center; justify-content: center; gap: 8px; font: 700 16px 'Geist', sans-serif"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>{{dinnerBtn}}</button></div>
+            </article>
+            </sc-if>
+          </div>
+        </div>
+      </div>
+</sc-if>
+
+<!-- ================= EXPLORE ================= -->
+<sc-if value="{{isExplore}}" hint-placeholder-val="{{ false }}">
+      <div class="au" style="display: flex; flex-direction: column; gap: 20px">
+        <header style="display: flex; justify-content: space-between; align-items: center; padding: 0 4px">
+          <h1 style="margin: 0; font-weight: 600; font-size: clamp(30px, 5vw, 40px); letter-spacing: -0.035em">Explore</h1>
+          <button class="tap" aria-label="Ask Kai to find something" onClick="{{openKai}}" style="width: 44px; height: 44px; border-radius: 50%; border: 1px solid #F0E6E6; background: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1F1A1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></button>
+        </header>
+        <div role="tablist" style="display: flex; gap: 8px; padding: 0 4px; flex-wrap: wrap">
+          <button class="tap" role="tab" onClick="{{toFor}}" style="height: 42px; padding: 0 16px; border-radius: 21px; border: 1px solid {{t0.bd}}; background: {{t0.bg}}; color: {{t0.fg}}; font: 600 14px 'Geist', sans-serif; display: flex; align-items: center; gap: 7px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/><path d="M4 17v2"/><path d="M5 18H3"/></svg>For you</button>
+          <button class="tap" role="tab" onClick="{{toMove}}" style="height: 42px; padding: 0 16px; border-radius: 21px; border: 1px solid {{t1.bd}}; background: {{t1.bg}}; color: {{t1.fg}}; font: 600 14px 'Geist', sans-serif; display: flex; align-items: center; gap: 7px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></svg>Move</button>
+          <button class="tap" role="tab" onClick="{{toNourish}}" style="height: 42px; padding: 0 16px; border-radius: 21px; border: 1px solid {{t2.bd}}; background: {{t2.bg}}; color: {{t2.fg}}; font: 600 14px 'Geist', sans-serif; display: flex; align-items: center; gap: 7px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 21h10"/><path d="M12 21a9 9 0 0 0 9-9H3a9 9 0 0 0 9 9Z"/><path d="M11.38 12a2.4 2.4 0 0 1-.4-4.77 2.4 2.4 0 0 1 3.2-2.77 2.4 2.4 0 0 1 3.47-.63 2.4 2.4 0 0 1 3.37 3.37 2.4 2.4 0 0 1-1.1 3.7 2.51 2.51 0 0 1 .03 1.1"/><path d="m13 12 4-4"/><path d="M10.9 7.25A3.99 3.99 0 0 0 4 10c0 .73.2 1.41.54 2"/></svg>Nourish</button>
+        </div>
+
+        <sc-if value="{{exFor}}" hint-placeholder-val="{{ true }}">
+        <div class="au" style="display: flex; flex-wrap: wrap; gap: 20px 14px; align-items: flex-start">
+          <section style="flex: 1 1 340px; display: flex; flex-direction: column; gap: 12px">
+            <h2 style="margin: 0 4px; font-weight: 600; font-size: 20px; letter-spacing: -0.02em">Your program</h2>
+            <article class="lift" style="position: relative; height: 400px; border-radius: 30px; overflow: hidden; background: #D9C3C8">
+              <img src="img/m-meditate-park.jpg" alt="Woman meditating on grass in a park" style="width: 100%; height: 100%; position: absolute; inset: 0; display: block; object-fit: cover; object-position: 70% 50%">
+              <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 290px; background: linear-gradient(to top, rgba(31,26,28,0.9), rgba(31,26,28,0))"></div>
+              <span style="position: absolute; left: 16px; top: 16px; height: 30px; padding: 0 12px; border-radius: 15px; background: #FFFFFF; color: #9C2F5F; font-size: 12px; font-weight: 600; display: flex; align-items: center">Week 2 of 6</span>
+              <div style="position: absolute; left: 18px; right: 18px; bottom: 18px; display: flex; flex-direction: column; gap: 12px; color: #FFFFFF">
+                <div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 27px; font-weight: 600; letter-spacing: -0.03em; line-height: 1.05">Cycle-synced strength</span>
+                  <div style="display: flex; align-items: center; gap: 10px"><span style="flex: 1; height: 6px; border-radius: 3px; background: rgba(255,255,255,0.3); display: flex"><span style="width: 28%; border-radius: 3px; background: #FFFFFF"></span></span><span style="font-size: 12px; color: #F1E4E8">5 of 18 sessions</span></div></div>
+                <div style="display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 14px; border-radius: 20px; background: rgba(255,255,255,0.14)">
+                  <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; color: #F3C6D8">NEXT · TOMORROW · 25 MIN</span><span style="font-size: 15px; font-weight: 600">Lower body flow</span></span>
+                  <button class="tap" onClick="{{openStrength}}" style="height: 44px; padding: 0 18px; border-radius: 22px; border: 0; background: #9C2F5F; color: #FFFFFF; font: 600 14px 'Geist', sans-serif; display: flex; align-items: center; gap: 6px"><svg width="14" height="14" viewBox="0 0 24 24" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>Continue</button>
+                </div>
+              </div>
+            </article>
+          </section>
+          <section style="flex: 1 1 340px; display: flex; flex-direction: column; gap: 12px">
+            <div style="display: flex; justify-content: space-between; align-items: baseline; padding: 0 4px"><h2 style="margin: 0; font-weight: 600; font-size: 20px; letter-spacing: -0.02em">Your nutrition plan</h2><button class="tap" onClick="{{toNourish}}" style="border: 0; background: transparent; color: #9C2F5F; font: 600 13px 'Geist', sans-serif; padding: 8px 0">View plan</button></div>
+            <article style="background: #FFFFFF; border-radius: 26px; padding: 14px 16px 8px; display: flex; flex-direction: column; gap: 8px">
+              <div style="display: flex; align-items: center; gap: 14px; padding-bottom: 12px; border-bottom: 1px solid #F3E9EA">
+                <img src="img/f-bibimbap.jpg" alt="" style="width: 76px; height: 76px; border-radius: 18px; flex-shrink: 0; display: block; object-fit: cover; background: #F1E4E8">
+                <span style="flex: 1; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 17px; font-weight: 600">Iron-smart eating</span><span style="font-size: 13px; color: #6E6367">More iron and vitamin C while you're on your period</span><span style="display: flex; align-items: center; gap: 8px"><span style="flex: 1; height: 6px; border-radius: 3px; background: #F0E6E6; display: flex"><span style="width: 28%; border-radius: 3px; background: #9C2F5F"></span></span><span style="font-size: 12px; color: #6E6367">Day 4 of 14</span></span></span>
+              </div>
+              <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.06em; color: #6E6367; padding-top: 4px">TODAY · {{mealsDone}}</span>
+              <sc-for list="{{meals}}" as="m" hint-placeholder-count="3">
+                <button class="tap" onClick="{{m.toggle}}" style="display: flex; align-items: center; gap: 12px; padding: 8px 0; border: 0; background: transparent; color: #1F1A1C; text-align: left; font-family: 'Geist', sans-serif">
+                  <sc-if value="{{m.hasImg}}" hint-placeholder-val="{{ true }}"><img src="{{m.img}}" alt="" style="width: 48px; height: 48px; border-radius: 14px; flex-shrink: 0; display: block; object-fit: cover; background: #F1E4E8"></sc-if>
+                  <sc-if value="{{m.noImg}}" hint-placeholder-val="{{ false }}"><span style="width: 48px; height: 48px; border-radius: 14px; flex-shrink: 0; background: #F6DDE7; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9C2F5F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 21h10"/><path d="M12 21a9 9 0 0 0 9-9H3a9 9 0 0 0 9 9Z"/><path d="M11.38 12a2.4 2.4 0 0 1-.4-4.77 2.4 2.4 0 0 1 3.2-2.77 2.4 2.4 0 0 1 3.47-.63 2.4 2.4 0 0 1 3.37 3.37 2.4 2.4 0 0 1-1.1 3.7 2.51 2.51 0 0 1 .03 1.1"/><path d="m13 12 4-4"/><path d="M10.9 7.25A3.99 3.99 0 0 0 4 10c0 .73.2 1.41.54 2"/></svg></span></sc-if>
+                  <span style="flex: 1; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 12px; color: #6E6367">{{m.label}}</span><span style="font-size: 15px; font-weight: 600">{{m.name}}</span></span>
+                  <sc-if value="{{m.done}}" hint-placeholder-val="{{ false }}"><span class="pop" style="width: 28px; height: 28px; border-radius: 50%; background: #9C2F5F; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span></sc-if>
+                </button>
+              </sc-for>
+            </article>
+          </section>
+          <section style="flex: 1 1 100%; display: flex; flex-direction: column; gap: 12px">
+            <h2 style="margin: 0 4px; font-weight: 600; font-size: 20px; letter-spacing: -0.02em">Suggested sessions</h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px">
+              <sc-for list="{{suggested}}" as="s" hint-placeholder-count="4">
+                <button class="tap lift" onClick="{{s.open}}" style="border: 0; padding: 0; text-align: left; background: #FFFFFF; border-radius: 24px; overflow: hidden; color: #1F1A1C; display: flex; flex-direction: column; font-family: 'Geist', sans-serif">
+                  <span style="position: relative; display: block; width: 100%"><img src="{{s.img}}" alt="" style="width: 100%; aspect-ratio: 1; display: block; object-fit: cover; object-position: {{s.pos}}; background: #E3CFD4"><span style="position: absolute; left: 10px; top: 10px; height: 26px; padding: 0 9px; border-radius: 13px; background: rgba(255,255,255,0.92); font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 4px"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#9C2F5F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>{{s.mins}}</span><span style="position: absolute; right: 10px; bottom: 10px; width: 36px; height: 36px; border-radius: 50%; background: #9C2F5F; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg></span></span>
+                  <span style="padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 2px"><b style="font-size: 15px; font-weight: 600">{{s.title}}</b><span style="font-size: 12px; color: #6E6367">{{s.meta}}</span></span>
+                </button>
+              </sc-for>
+            </div>
+          </section>
+        </div>
+        </sc-if>
+
+        <sc-if value="{{exMove}}" hint-placeholder-val="{{ false }}">
+        <div class="au" style="display: flex; flex-direction: column; gap: 14px">
+          <div style="display: flex; gap: 6px; flex-wrap: wrap; padding: 0 4px">
+            <sc-for list="{{moveCats}}" as="c" hint-placeholder-count="5"><button class="tap" onClick="{{c.pick}}" style="height: 36px; padding: 0 14px; border-radius: 18px; border: 1px solid {{c.bd}}; background: {{c.bg}}; color: {{c.fg}}; font: 600 13px 'Geist', sans-serif">{{c.label}}</button></sc-for>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px">
+            <sc-for list="{{moveList}}" as="s" hint-placeholder-count="6">
+              <button class="tap lift au" onClick="{{s.open}}" style="border: 0; padding: 0; text-align: left; background: #FFFFFF; border-radius: 24px; overflow: hidden; color: #1F1A1C; display: flex; flex-direction: column; font-family: 'Geist', sans-serif">
+                <span style="position: relative; display: block; width: 100%"><img src="{{s.img}}" alt="" style="width: 100%; aspect-ratio: 1; display: block; object-fit: cover; object-position: {{s.pos}}; background: #E3CFD4"><span style="position: absolute; left: 10px; top: 10px; height: 26px; padding: 0 9px; border-radius: 13px; background: rgba(255,255,255,0.92); font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 4px"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#9C2F5F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>{{s.mins}}</span></span>
+                <span style="padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 2px"><b style="font-size: 15px; font-weight: 600">{{s.title}}</b><span style="font-size: 12px; color: #6E6367">{{s.meta}}</span></span>
+              </button>
+            </sc-for>
+          </div>
+        </div>
+        </sc-if>
+
+        <sc-if value="{{exNourish}}" hint-placeholder-val="{{ false }}">
+        <div class="au" style="display: flex; flex-direction: column; gap: 14px">
+          <article style="background: #FFFFFF; border-radius: 26px; padding: 14px 16px; display: flex; align-items: center; gap: 14px">
+            <img src="img/f-bibimbap.jpg" alt="" style="width: 76px; height: 76px; border-radius: 18px; flex-shrink: 0; display: block; object-fit: cover; background: #F1E4E8">
+            <span style="flex: 1; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12px; font-weight: 600; letter-spacing: 0.06em; color: #9C2F5F">YOUR PLAN · DAY 4 OF 14</span><span style="font-size: 17px; font-weight: 600">Iron-smart eating</span><span style="font-size: 13px; color: #6E6367">{{mealsDone}} · tap a recipe to add it</span></span>
+          </article>
+          <h2 style="margin: 0 4px; font-weight: 600; font-size: 20px; letter-spacing: -0.02em">Recipes for this week</h2>
+          <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px">
+            <sc-for list="{{recipes}}" as="r" hint-placeholder-count="4">
+              <article class="lift" style="background: #FFFFFF; border-radius: 24px; overflow: hidden; display: flex; flex-direction: column">
+                <img src="{{r.img}}" alt="" style="width: 100%; aspect-ratio: 1; display: block; object-fit: cover; background: #F1E4E8">
+                <div style="padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 8px"><span style="display: flex; flex-direction: column; gap: 2px"><b style="font-size: 15px; font-weight: 600">{{r.name}}</b><span style="font-size: 12px; color: #6E6367">{{r.meta}}</span></span>
+                  <button class="tap" onClick="{{r.toggle}}" style="height: 34px; border-radius: 17px; border: 1px solid #9C2F5F; background: {{r.bbg}}; color: {{r.bfg}}; font: 600 12px 'Geist', sans-serif">{{r.btn}}</button></div>
+              </article>
+            </sc-for>
+          </div>
+        </div>
+        </sc-if>
+      </div>
+</sc-if>
+
+<!-- ================= YOU ================= -->
+<sc-if value="{{isYou}}" hint-placeholder-val="{{ false }}">
+      <div class="au" style="display: flex; flex-direction: column; gap: 18px">
+        <header style="display: flex; justify-content: space-between; align-items: center; padding: 0 4px">
+          <h1 style="margin: 0; font-weight: 600; font-size: clamp(30px, 5vw, 40px); letter-spacing: -0.035em">You</h1>
+          <button class="tap" aria-label="Settings" onClick="{{openStage}}" style="width: 44px; height: 44px; border-radius: 50%; border: 1px solid #F0E6E6; background: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1F1A1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
+        </header>
+        <div style="display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start">
+          <section class="au" style="flex: 1 1 340px; background: #FFFFFF; border-radius: 28px; padding: 18px; display: flex; flex-direction: column; gap: 14px">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px">
+              <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; font-weight: 600; letter-spacing: 0.06em; color: #9C2F5F">{{st.youLabel}}</span><span style="font-size: clamp(44px, 9vw, 60px); font-weight: 600; letter-spacing: -0.05em; line-height: 1">{{st.youTitle}}</span></span>
+              <button class="tap" onClick="{{openStage}}" style="height: 36px; padding: 0 14px; border-radius: 18px; border: 0; background: #F5ECEC; color: #1F1A1C; font: 500 13px 'Geist', sans-serif; flex-shrink: 0">Change stage</button>
+            </div>
+            <sc-if value="{{stageCycle}}" hint-placeholder-val="{{ true }}">
+              <div style="display: grid; grid-template-columns: repeat(28, minmax(0, 1fr)); gap: 2px; align-items: end; height: 24px">
+                <span style="height: 100%; border-radius: 3px; background: #9C2F5F"></span><span style="height: 100%; border-radius: 3px; background: #9C2F5F"></span><span style="height: 100%; border-radius: 3px; background: #9C2F5F"></span><span style="height: 100%; border-radius: 3px; background: #E7A3BF"></span><span style="height: 100%; border-radius: 3px; background: #E7A3BF"></span><span style="height: 40%; border-radius: 3px; background: #F0E6E6"></span><span style="height: 40%; border-radius: 3px; background: #F0E6E6"></span><span style="height: 40%; border-radius: 3px; background: #F0E6E6"></span><span style="height: 40%; border-radius: 3px; background: #F0E6E6"></span><span style="height: 70%; border-radius: 3px; background: #F3C6D8"></span><span style="height: 70%; border-radius: 3px; background: #F3C6D8"></span><span style="height: 70%; border-radius: 3px; background: #F3C6D8"></span><span style="height: 70%; border-radius: 3px; background: #F3C6D8"></span><span style="height: 70%; border-radius: 3px; background: #F3C6D8"></span><span style="height: 70%; border-radius: 3px; background: #F3C6D8"></span><span style="height: 70%; border-radius: 3px; background: #F3C6D8"></span><span style="height: 40%; border-radius: 3px; background: #F0E6E6"></span><span style="height: 40%; border-radius: 3px; background: #F0E6E6"></span><span style="height: 40%; border-radius: 3px; background: #F0E6E6"></span><span style="height: 40%; border-radius: 3px; background: #F0E6E6"></span><span style="height: 40%; border-radius: 3px; background: #F0E6E6"></span><span style="height: 40%; border-radius: 3px; background: #F0E6E6"></span><span style="height: 40%; border-radius: 3px; background: #F0E6E6"></span><span style="height: 40%; border-radius: 3px; background: #F0E6E6"></span><span style="height: 40%; border-radius: 3px; background: #F0E6E6"></span><span style="height: 40%; border-radius: 3px; background: #F0E6E6"></span><span style="height: 40%; border-radius: 3px; background: #F0E6E6"></span><span style="height: 40%; border-radius: 3px; background: #F0E6E6"></span>
+              </div>
+            </sc-if>
+            <sc-if value="{{stagePreg}}" hint-placeholder-val="{{ false }}"><span style="height: 10px; border-radius: 5px; background: #F0E6E6; display: flex"><span class="bar" style="width: 60%; border-radius: 5px; background: #9C2F5F"></span></span></sc-if>
+            <sc-if value="{{stageMeno}}" hint-placeholder-val="{{ false }}"><span style="height: 10px; border-radius: 5px; background: #F0E6E6; display: flex"><span class="bar" style="width: 100%; border-radius: 5px; background: linear-gradient(90deg, #F6DDE7, #9C2F5F)"></span></span></sc-if>
+            <div style="display: flex; justify-content: space-between; font-size: 12px; color: #6E6367; gap: 8px"><span>{{st.youA}}</span><span>{{st.youB}}</span><span>{{st.youC}}</span></div>
+            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+              <button class="tap" onClick="{{logPeriod}}" style="height: 50px; border-radius: 25px; border: 0; background: {{periodBg}}; color: {{periodFg}}; font: 600 15px 'Geist', sans-serif">{{periodBtn}}</button>
+              <button class="tap" onClick="{{histMonth}}" style="height: 50px; border-radius: 25px; border: 1px solid #F0E6E6; background: #FFFFFF; color: #1F1A1C; font: 600 15px 'Geist', sans-serif; display: flex; align-items: center; justify-content: center; gap: 6px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9C2F5F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>Calendar</button>
+            </div>
+          </section>
+          <section style="flex: 1 1 340px; display: flex; flex-direction: column; gap: 10px">
+            <h2 style="margin: 0 4px; font-weight: 600; font-size: 20px; letter-spacing: -0.02em">Your patterns</h2>
+            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+              <button class="tap lift" onClick="{{histAll}}" style="border: 0; text-align: left; background: #FFFFFF; border-radius: 22px; padding: 16px; display: flex; flex-direction: column; gap: 8px; color: #1F1A1C; font-family: 'Geist', sans-serif"><span style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; color: #6E6367">SLEEP</span><span style="font-size: 26px; font-weight: 600; letter-spacing: -0.03em">6h 50m</span><svg width="100%" height="26" viewBox="0 0 120 26" preserveAspectRatio="none" aria-hidden="true"><path d="M2 20 C 20 18, 30 12, 45 14 S 70 8, 85 10 S 105 6, 118 5" fill="none" stroke="#1F1A1C" stroke-width="1.6" stroke-linecap="round"/></svg><span style="font-size: 12px; color: #6E6367">Steadier than last month</span></button>
+              <button class="tap lift" onClick="{{histMood}}" style="border: 0; text-align: left; background: #FFFFFF; border-radius: 22px; padding: 16px; display: flex; flex-direction: column; gap: 8px; color: #1F1A1C; font-family: 'Geist', sans-serif"><span style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; color: #6E6367">MOOD · 7 DAYS</span><span style="font-size: 26px; font-weight: 600; letter-spacing: -0.03em">Okay</span><span style="display: flex; gap: 4px; align-items: flex-end; height: 26px"><span style="flex: 1; height: 60%; border-radius: 4px; background: #F6DDE7"></span><span style="flex: 1; height: 90%; border-radius: 4px; background: #F6DDE7"></span><span style="flex: 1; height: 75%; border-radius: 4px; background: #F6DDE7"></span><span style="flex: 1; height: 85%; border-radius: 4px; background: #F6DDE7"></span><span style="flex: 1; height: 40%; border-radius: 4px; background: #F6DDE7"></span><span style="flex: 1; height: 30%; border-radius: 4px; background: #E7A3BF"></span><span style="flex: 1; height: 45%; border-radius: 4px; background: #9C2F5F"></span></span><span style="font-size: 12px; color: #6E6367">Dips on days 2–3</span></button>
+            </div>
+            <button class="tap lift" onClick="{{navExplore}}" style="border: 0; text-align: left; background: #FFFFFF; border-radius: 22px; padding: 16px; display: flex; align-items: center; gap: 14px; color: #1F1A1C; font-family: 'Geist', sans-serif"><svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="none" stroke="#F0E6E6" stroke-width="5"/><circle cx="24" cy="24" r="20" fill="none" stroke="#9C2F5F" stroke-width="5" stroke-linecap="round" stroke-dasharray="42 126" transform="rotate(-90 24 24)"/></svg><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; color: #6E6367">MOVEMENT THIS WEEK</span><span style="font-size: 18px; font-weight: 600">{{movesWeek}}</span><span style="font-size: 12px; color: #6E6367">Strength program · week 2 of 6</span></span></button>
+          </section>
+          <section style="flex: 1 1 100%; display: flex; flex-direction: column; gap: 10px">
+            <h2 style="margin: 0 4px; font-weight: 600; font-size: 20px; letter-spacing: -0.02em">Reports</h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px">
+              <div style="background: #1F1A1C; color: #FFFFFF; border-radius: 22px; padding: 16px; display: flex; flex-direction: column; gap: 10px"><span style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; color: #F3A9C6">LONGEVITY</span><span style="font-size: 38px; font-weight: 600; letter-spacing: -0.04em">68<span style="font-size: 16px; color: #C7B8BD">/100</span></span></div>
+              <button class="tap" onClick="{{histMonth}}" style="border: 0; text-align: left; background: #FFFFFF; border-radius: 22px; padding: 16px; display: flex; flex-direction: column; gap: 6px; color: #1F1A1C; font-family: 'Geist', sans-serif"><span style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; color: #6E6367">FOR YOUR DOCTOR</span><span style="font-size: 16px; font-weight: 600">Summary PDF</span><span style="font-size: 12px; color: #6E6367">12 months of cycles and symptoms</span></button>
+            </div>
+          </section>
+        </div>
+      </div>
+</sc-if>
+
+<!-- ================= SESSION ================= -->
+<sc-if value="{{isSession}}" hint-placeholder-val="{{ false }}">
+      <div class="au" style="display: flex; flex-wrap: wrap; gap: 0 24px; margin: -22px calc(-1 * clamp(16px, 3vw, 32px)) 0; align-items: stretch">
+        <div style="flex: 1 1 360px; position: relative; min-height: 380px; max-height: 70vh; background: #D9CFC4; overflow: hidden">
+          <img src="{{sess.img}}" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; object-position: {{sess.pos}}">
+          <button class="tap" onClick="{{closeView}}" aria-label="Back" style="position: absolute; left: 16px; top: 16px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255,255,255,0.92); display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1F1A1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+          <button class="tap" onClick="{{toggleSave}}" aria-label="Save session" style="position: absolute; right: 16px; top: 16px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255,255,255,0.92); display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="{{savedFill}}" stroke="#9C2F5F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg></button>
+          <span class="bar" style="position: absolute; left: 0; bottom: 0; height: 5px; width: {{progress}}; background: #9C2F5F"></span>
+        </div>
+        <div style="flex: 1 1 360px; padding: 22px clamp(16px, 3vw, 32px) 40px; display: flex; flex-direction: column; gap: 18px">
+          <div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12px; font-weight: 600; letter-spacing: 0.08em; color: #9C2F5F">{{sess.label}}</span><h1 style="margin: 0; font-weight: 600; font-size: clamp(28px, 4.5vw, 38px); letter-spacing: -0.035em; line-height: 1.05">{{sess.title}}</h1><span style="font-size: 14px; color: #6E6367">{{nowMove}}</span></div>
+          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid #F0E6E6; border-bottom: 1px solid #F0E6E6">
+            <span style="padding: 12px 0; display: flex; flex-direction: column; gap: 2px"><b style="font-size: 20px; font-weight: 600">{{sessMins}}</b><span style="font-size: 12px; color: #6E6367">minutes</span></span>
+            <span style="padding: 12px 0 12px 14px; border-left: 1px solid #F0E6E6; display: flex; flex-direction: column; gap: 2px"><b style="font-size: 20px; font-weight: 600">{{sessEffort}}</b><span style="font-size: 12px; color: #6E6367">effort</span></span>
+            <span style="padding: 12px 0 12px 14px; border-left: 1px solid #F0E6E6; display: flex; flex-direction: column; gap: 2px"><b style="font-size: 20px; font-weight: 600">{{sessMoves}}</b><span style="font-size: 12px; color: #6E6367">moves</span></span>
+          </div>
+          <div style="display: flex; gap: 6px">
+            <sc-for list="{{steps}}" as="s" hint-placeholder-count="5">
+              <div class="bar {{s.cls}}" style="flex: 1; min-width: 0; height: 80px; border-radius: 16px; background: {{s.bg}}; display: flex; flex-direction: column; justify-content: space-between; padding: 8px; box-sizing: border-box"><span style="font-size: 12px; font-weight: 700; color: {{s.nfg}}">{{s.n}}</span><span style="font-size: 11px; font-weight: 600; line-height: 1.15; color: {{s.fg}}">{{s.name}}</span></div>
+            </sc-for>
+          </div>
+          <sc-if value="{{isComplete}}" hint-placeholder-val="{{ false }}">
+            <div class="pop" style="display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 20px; background: #FBEFF3"><span style="width: 36px; height: 36px; border-radius: 50%; background: #9C2F5F; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span style="display: flex; flex-direction: column; gap: 2px"><b style="font-size: 15px">Nice work, Kodx</b><span style="font-size: 13px; color: #6E6367">Logged to today. Kai will plan tomorrow around it.</span></span></div>
+          </sc-if>
+          <button class="tap" onClick="{{startSession}}" style="height: 58px; border-radius: 29px; border: 0; background: #9C2F5F; color: #FFFFFF; font: 600 16px 'Geist', sans-serif; display: flex; align-items: center; justify-content: center; gap: 8px">{{primaryLabel}}</button>
+          <div style="display: flex; justify-content: center; gap: 28px">
+            <sc-if value="{{canSwap}}" hint-placeholder-val="{{ true }}"><button class="tap" onClick="{{swapSession}}" style="border: 0; background: transparent; padding: 10px; color: #1F1A1C; font: 500 14px 'Geist', sans-serif; text-decoration: underline">Swap for Cramp relief</button></sc-if>
+            <sc-if value="{{notComplete}}" hint-placeholder-val="{{ true }}"><button class="tap" onClick="{{notToday}}" style="border: 0; background: transparent; padding: 10px; color: #6E6367; font: 500 14px 'Geist', sans-serif; text-decoration: underline">Not today</button></sc-if>
+          </div>
+        </div>
+      </div>
+</sc-if>
+
+<!-- ================= HISTORY ================= -->
+<sc-if value="{{isHistory}}" hint-placeholder-val="{{ false }}">
+      <div class="au" style="display: flex; flex-direction: column; gap: 16px">
+        <header style="display: flex; align-items: center; gap: 12px">
+          <button class="tap" onClick="{{closeView}}" aria-label="Back" style="width: 44px; height: 44px; border-radius: 50%; background: #FFFFFF; border: 1px solid #F0E6E6; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1F1A1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+          <h1 style="margin: 0; flex: 1; font-weight: 600; font-size: 28px; letter-spacing: -0.035em">History</h1>
+        </header>
+        <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
+          <div role="tablist" style="flex: 1 1 260px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 24px; background: #FFFFFF; border: 1px solid #F0E6E6">
+            <button class="tap" role="tab" onClick="{{toWeek}}" style="height: 40px; border-radius: 20px; border: 0; background: {{hwBg}}; color: {{hwFg}}; font: 600 14px 'Geist', sans-serif">Week</button>
+            <button class="tap" role="tab" onClick="{{toMonth}}" style="height: 40px; border-radius: 20px; border: 0; background: {{hmBg}}; color: {{hmFg}}; font: 600 14px 'Geist', sans-serif">Month</button>
+          </div>
+          <div style="flex: 1 1 260px; display: flex; align-items: center; justify-content: space-between">
+            <button class="tap" onClick="{{prevRange}}" aria-label="Previous" style="width: 44px; height: 44px; border-radius: 50%; border: 0; background: transparent; color: {{prevC}}; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+            <span style="font-size: 16px; font-weight: 600">{{rangeLabel}}</span>
+            <button class="tap" onClick="{{nextRange}}" aria-label="Next" style="width: 44px; height: 44px; border-radius: 50%; border: 0; background: transparent; color: {{nextC}}; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+          </div>
+        </div>
+        <div style="display: flex; gap: 6px; flex-wrap: wrap">
+          <sc-for list="{{histChips}}" as="c" hint-placeholder-count="5"><button class="tap" onClick="{{c.pick}}" style="height: 34px; padding: 0 12px; border-radius: 17px; border: 1px solid {{c.bd}}; background: {{c.bg}}; color: {{c.fg}}; font: 600 12px 'Geist', sans-serif">{{c.label}}</button></sc-for>
+        </div>
+
+        <sc-if value="{{isWeekMode}}" hint-placeholder-val="{{ true }}">
+        <div class="au" style="display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start">
+          <section style="flex: 1 1 340px; background: #FFFFFF; border-radius: 26px; padding: 12px 12px 6px">
+            <div style="display: grid; grid-template-columns: 70px repeat(7, minmax(0, 1fr)); align-items: center">
+              <span style="font-size: 11px; color: #6E6367">Tap a day</span>
+              <sc-for list="{{histDays}}" as="d" hint-placeholder-count="7"><button class="tap" onClick="{{d.pick}}" style="height: 50px; border: 0; border-radius: 14px; background: {{d.bg}}; color: {{d.fg}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font-family: 'Geist', sans-serif"><span style="font-size: 11px; color: {{d.lfg}}">{{d.d}}</span><b style="font-size: 15px; font-weight: 600">{{d.n}}</b></button></sc-for>
+            </div>
+            <sc-if value="{{showPeriod}}" hint-placeholder-val="{{ true }}">
+            <div style="display: grid; grid-template-columns: 70px repeat(7, minmax(0, 1fr)); align-items: center; padding: 6px 0 8px"><span style="font-size: 11px; font-weight: 600; color: #9C2F5F">Period</span><span style="grid-column: 4 / span 5; height: 6px; border-radius: 3px; background: #9C2F5F; margin: 0 8px"></span></div>
+            </sc-if>
+            <sc-for list="{{histRows}}" as="r" hint-placeholder-count="6">
+              <div style="display: grid; grid-template-columns: 70px repeat(7, minmax(0, 1fr)); align-items: center; border-top: 1px solid #F3E9EA">
+                <span style="display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600"><sc-if value="{{r.isMood}}" hint-placeholder-val="{{ true }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9C2F5F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/></svg></sc-if><sc-if value="{{r.isSleep}}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9C2F5F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></sc-if><sc-if value="{{r.isWater}}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9C2F5F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/></svg></sc-if><sc-if value="{{r.isMove}}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9C2F5F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></svg></sc-if><sc-if value="{{r.isFood}}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9C2F5F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></sc-if><sc-if value="{{r.isBody}}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9C2F5F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg></sc-if>{{r.label}}</span>
+                <sc-for list="{{r.cells}}" as="c" hint-placeholder-count="7">
+                  <span style="height: 36px; display: flex; align-items: center; justify-content: center; background: {{c.col}}">
+                    <span class="bar" style="width: {{c.w}}; height: {{c.h}}; border-radius: {{c.r}}; background: {{c.bg}}; border: {{c.bd}}; box-sizing: border-box; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; font-size: 12px; font-weight: 600; color: {{c.fg}}"><sc-if value="{{c.isBar}}" hint-placeholder-val="{{ false }}"><span class="bar" style="width: 100%; height: {{c.fill}}; background: #9C2F5F"></span></sc-if><sc-if value="{{c.isCheck}}" hint-placeholder-val="{{ false }}"><span style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span></sc-if><sc-if value="{{c.isZap}}" hint-placeholder-val="{{ false }}"><span style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#7A2049" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg></span></sc-if>{{c.txt}}</span>
+                  </span>
+                </sc-for>
+              </div>
+            </sc-for>
+          </section>
+          <div style="flex: 1 1 340px; display: flex; flex-direction: column; gap: 14px">
+            <section style="background: #FFFFFF; border-radius: 26px; padding: 14px 16px 6px; display: flex; flex-direction: column">
+              <div style="display: flex; flex-direction: column; gap: 2px; padding-bottom: 8px"><span style="font-size: 12px; font-weight: 600; letter-spacing: 0.06em; color: #9C2F5F">{{dayLabel}}</span><span style="font-size: 20px; font-weight: 600; letter-spacing: -0.02em">{{dayTitle}}</span></div>
+              <sc-for list="{{logs}}" as="e" hint-placeholder-count="5">
+                <div class="au" style="display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid #F3E9EA">
+                  <span style="width: 38px; height: 38px; border-radius: 12px; background: #F6DDE7; flex-shrink: 0; display: flex; align-items: center; justify-content: center"><sc-if value="{{e.isSleep}}" hint-placeholder-val="{{ true }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9C2F5F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></sc-if><sc-if value="{{e.isMood}}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9C2F5F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/></svg></sc-if><sc-if value="{{e.isFood}}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9C2F5F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></sc-if><sc-if value="{{e.isPill}}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9C2F5F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg></sc-if><sc-if value="{{e.isWater}}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9C2F5F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/></svg></sc-if><sc-if value="{{e.isMove}}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9C2F5F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></svg></sc-if></span>
+                  <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 12px; color: #6E6367">{{e.time}} · {{e.title}}</span><span style="font-size: 15px; font-weight: 600">{{e.val}}</span><sc-if value="{{e.hasNote}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #6E6367">{{e.note}}</span></sc-if></span>
+                </div>
+              </sc-for>
+              <sc-if value="{{noLogs}}" hint-placeholder-val="{{ false }}"><div style="padding: 16px 0 14px; border-top: 1px solid #F3E9EA; font-size: 14px; color: #6E6367">Nothing logged yet. Your plan for this day is ready on Today.</div></sc-if>
+            </section>
+            <section style="display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: 22px; background: #1F1A1C; color: #FFFFFF"><span aria-hidden="true" style="width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #C2557F, #7A2049); flex-shrink: 0; display: flex; align-items: center; justify-content: center"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9.5v1.5"/><path d="M15 9.5v1.5"/><path d="M8.5 14.5c1 1.3 2.2 1.9 3.5 1.9s2.5-.6 3.5-1.9"/><path d="M19 3.5v3" stroke="#F3A9C6" stroke-width="1.6"/><path d="M17.5 5h3" stroke="#F3A9C6" stroke-width="1.6"/></svg></span><span style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; font-weight: 600; color: #F3A9C6">Kai noticed</span><span style="font-size: 14px; line-height: 1.45">{{kaiNote}}</span></span></section>
+          </div>
+        </div>
+        </sc-if>
+
+        <sc-if value="{{isMonthMode}}" hint-placeholder-val="{{ false }}">
+        <div class="au" style="display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start">
+          <section style="flex: 1 1 340px; background: #FFFFFF; border-radius: 26px; padding: 14px 10px 12px; display: flex; flex-direction: column; gap: 8px">
+            <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); font-size: 11px; font-weight: 600; color: #6E6367; text-align: center"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
+            <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); row-gap: 2px">
+              <sc-for list="{{monthCells}}" as="c" hint-placeholder-count="42">
+                <button class="tap" onClick="{{c.pick}}" style="height: 48px; border: 0; background: transparent; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; font-family: 'Geist', sans-serif"><span style="width: 32px; height: 32px; border-radius: 50%; box-sizing: border-box; border: {{c.bd}}; background: {{c.bg}}; color: {{c.fg}}; font-size: 13px; font-weight: {{c.fw}}; display: flex; align-items: center; justify-content: center">{{c.n}}</span><span style="display: flex; gap: 2px; height: 4px"><sc-for list="{{c.dots}}" as="o" hint-placeholder-count="2"><span style="width: 4px; height: 4px; border-radius: 2px; background: {{o.c}}"></span></sc-for></span></button>
+              </sc-for>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 12px; padding: 8px 6px 0; border-top: 1px solid #F3E9EA; font-size: 11px; color: #6E6367">
+              <span style="display: flex; align-items: center; gap: 5px"><span style="width: 12px; height: 12px; border-radius: 50%; background: #F6DDE7"></span>Period</span>
+              <span style="display: flex; align-items: center; gap: 5px"><span style="width: 12px; height: 12px; border-radius: 50%; border: 1.5px dashed #C66A90; box-sizing: border-box"></span>Fertile window (est.)</span>
+              <span style="display: flex; align-items: center; gap: 5px"><span style="width: 4px; height: 4px; border-radius: 2px; background: #9C2F5F"></span><span style="width: 4px; height: 4px; border-radius: 2px; background: #C66A90"></span>Logged</span>
+            </div>
+          </section>
+          <div style="flex: 1 1 340px; display: flex; flex-direction: column; gap: 14px">
+            <button class="tap lift" onClick="{{openMdWeek}}" style="border: 0; text-align: left; background: #FFFFFF; border-radius: 22px; padding: 14px 16px; display: flex; align-items: center; gap: 12px; color: #1F1A1C; font-family: 'Geist', sans-serif">
+              <span class="pop" style="width: 44px; height: 44px; border-radius: 50%; background: {{mdBg}}; color: {{mdFg}}; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700">{{mdNum}}</span>
+              <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 600">{{mdTitle}}</span><span style="font-size: 12px; color: #6E6367">{{mdSummary}}</span></span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6E6367" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+            <h2 style="margin: 0; padding: 0 4px; font-weight: 600; font-size: 18px; letter-spacing: -0.02em">{{monthTitle}}</h2>
+            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+              <div style="background: #FFFFFF; border-radius: 22px; padding: 14px; display: flex; flex-direction: column; gap: 6px"><span style="display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #6E6367"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9C2F5F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/></svg>Mood</span><span style="font-size: 22px; font-weight: 600; letter-spacing: -0.03em">{{sum1}}</span></div>
+              <div style="background: #FFFFFF; border-radius: 22px; padding: 14px; display: flex; flex-direction: column; gap: 6px"><span style="display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #6E6367"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9C2F5F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></svg>Move</span><span style="font-size: 22px; font-weight: 600; letter-spacing: -0.03em">{{sum2}}</span></div>
+              <div style="background: #FFFFFF; border-radius: 22px; padding: 14px; display: flex; flex-direction: column; gap: 6px"><span style="display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #6E6367"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9C2F5F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/></svg>Water</span><span style="font-size: 22px; font-weight: 600; letter-spacing: -0.03em">{{sum3}}</span></div>
+              <div style="background: #FFFFFF; border-radius: 22px; padding: 14px; display: flex; flex-direction: column; gap: 6px"><span style="display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #6E6367"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9C2F5F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>Sleep</span><span style="font-size: 22px; font-weight: 600; letter-spacing: -0.03em">{{sum4}}</span></div>
+            </div>
+          </div>
+        </div>
+        </sc-if>
+      </div>
+</sc-if>
+
+    </div>
+  </div>
+
+<!-- ================= DOCK: Kai bar + tab bar ================= -->
+  <sc-if value="{{showDock}}" hint-placeholder-val="{{ true }}">
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 14px 26px; background: linear-gradient(to bottom, rgba(251,246,244,0) 0%, #FBF6F4 26%); pointer-events: none">
+    <div style="max-width: 620px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; pointer-events: auto">
+      <button class="tap" onClick="{{openKai}}" style="display: flex; align-items: center; gap: 10px; height: 54px; padding: 0 6px 0 7px; border-radius: 27px; border: 0; background: #1F1A1C; color: #C7B8BD; text-align: left; font: 400 15px 'Geist', sans-serif"><span aria-hidden="true" style="width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #C2557F, #7A2049); flex-shrink: 0; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9.5v1.5"/><path d="M15 9.5v1.5"/><path d="M8.5 14.5c1 1.3 2.2 1.9 3.5 1.9s2.5-.6 3.5-1.9"/><path d="M19 3.5v3" stroke="#F3A9C6" stroke-width="1.6"/><path d="M17.5 5h3" stroke="#F3A9C6" stroke-width="1.6"/></svg></span><span style="flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{kaiPlaceholder}}</span><span style="width: 42px; height: 42px; border-radius: 50%; background: #9C2F5F; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg></span></button>
+      <nav style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0 20px">
+        <button class="tap" onClick="{{navHome}}" style="height: 52px; border: 0; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: {{n0c}}; font: {{n0w}} 12px 'Geist', sans-serif"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="{{n0s}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="4"/><path d="M8 3v4"/><path d="M16 3v4"/><path d="M12 17.4s-3.7-2.2-3.7-4.8a1.9 1.9 0 0 1 3.7-.8 1.9 1.9 0 0 1 3.7.8c0 2.6-3.7 4.8-3.7 4.8z"/></svg>{{homeLabel}}</button>
+        <button class="tap" onClick="{{navExplore}}" style="height: 52px; border: 0; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: {{n1c}}; font: {{n1w}} 12px 'Geist', sans-serif"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="{{n1s}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20c-2.4-1.9-3.6-4.3-3.6-6.8 0-2.6 1.2-5 3.6-7.2 2.4 2.2 3.6 4.6 3.6 7.2 0 2.5-1.2 4.9-3.6 6.8z"/><path d="M8.6 12.4C6.4 11.6 4.3 11.6 2.5 12.5c.4 4.4 4.3 7.7 9.5 7.5"/><path d="M15.4 12.4c2.2-.8 4.3-.8 6.1.1-.4 4.4-4.3 7.7-9.5 7.5"/></svg>Explore</button>
+        <button class="tap" onClick="{{navYou}}" style="height: 52px; border: 0; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: {{n2c}}; font: {{n2w}} 12px 'Geist', sans-serif"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="{{n2s}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 20a6 6 0 0 0-12 0"/><circle cx="12" cy="10" r="4"/><circle cx="12" cy="12" r="10"/></svg>You</button>
+      </nav>
+    </div>
+  </div>
+  </sc-if>
+
+<!-- ================= TOAST ================= -->
+  <sc-if value="{{toastOn}}" hint-placeholder-val="{{ false }}">
+    <div role="status" style="position: absolute; left: 50%; bottom: 170px; transform: translateX(-50%); animation: toastIn .3s ease both; z-index: 40; max-width: calc(100% - 40px); padding: 12px 18px; border-radius: 22px; background: #1F1A1C; color: #FFFFFF; font-size: 14px; font-weight: 500; display: flex; align-items: center; gap: 8px; white-space: nowrap; box-shadow: 0 12px 30px rgba(31,26,28,0.25)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#F3A9C6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>{{toast}}</div>
+  </sc-if>
+
+<!-- ================= KAI SHEET ================= -->
+  <sc-if value="{{kaiOpen}}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; z-index: 30; display: flex; flex-direction: column; justify-content: flex-end">
+      <button class="fade" aria-label="Close Kai" onClick="{{closeSheet}}" style="position: absolute; inset: 0; border: 0; background: rgba(31,26,28,0.45)"></button>
+      <section class="sheet" role="dialog" aria-label="Kai" style="position: relative; width: 100%; max-width: 620px; margin: 0 auto; height: min(88%, 760px); background: #FBF6F4; border-radius: 30px 30px 0 0; display: flex; flex-direction: column; overflow: hidden">
+        <span style="align-self: center; width: 44px; height: 5px; border-radius: 3px; background: #E3D6D9; margin-top: 10px"></span>
+        <header style="display: flex; align-items: center; gap: 12px; padding: 12px 18px 10px">
+          <span aria-hidden="true" style="width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #C2557F, #7A2049); flex-shrink: 0; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9.5v1.5"/><path d="M15 9.5v1.5"/><path d="M8.5 14.5c1 1.3 2.2 1.9 3.5 1.9s2.5-.6 3.5-1.9"/><path d="M19 3.5v3" stroke="#F3A9C6" stroke-width="1.6"/><path d="M17.5 5h3" stroke="#F3A9C6" stroke-width="1.6"/></svg></span>
+          <span style="flex: 1; display: flex; flex-direction: column"><b style="font-size: 17px; font-weight: 600">Kai</b><span style="font-size: 13px; color: #6E6367">{{st.kaiSub}}</span></span>
+          <button class="tap" onClick="{{closeSheet}}" aria-label="Close" style="width: 44px; height: 44px; border-radius: 50%; border: 0; background: #F0E6E6; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1F1A1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+        </header>
+        <div style="flex: 1; overflow-y: auto; padding: 8px 18px 12px; display: flex; flex-direction: column; gap: 12px">
+          <sc-for list="{{chat}}" as="m" hint-placeholder-count="2">
+            <div class="{{m.cls}}" style="display: flex; flex-direction: column; gap: 10px">
+              <sc-if value="{{m.me}}" hint-placeholder-val="{{ true }}"><span style="align-self: flex-end; max-width: 80%; padding: 12px 16px; border-radius: 20px 20px 6px 20px; background: #1F1A1C; color: #FFFFFF; font-size: 15px; line-height: 1.4">{{m.text}}</span></sc-if>
+              <sc-if value="{{m.kai}}" hint-placeholder-val="{{ false }}"><span style="max-width: 92%; font-size: 16px; line-height: 1.5">{{m.text}}</span></sc-if>
+              <sc-if value="{{m.card}}" hint-placeholder-val="{{ false }}">
+                <div style="display: flex; align-items: center; gap: 12px; background: #FFFFFF; border-radius: 22px; overflow: hidden; padding-right: 12px"><img src="img/ca-window-stretch.jpg" alt="" style="width: 84px; height: 84px; display: block; object-fit: cover; object-position: 50% 20%"><span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><b style="font-size: 15px; font-weight: 600">Cramp relief</b><span style="font-size: 12px; color: #6E6367">10 min · replaces Gentle mobility</span></span><button class="tap" onClick="{{kaiSwap}}" style="height: 40px; padding: 0 16px; border-radius: 20px; border: 0; background: #9C2F5F; color: #FFFFFF; font: 600 14px 'Geist', sans-serif">Swap</button></div>
+              </sc-if>
+            </div>
+          </sc-for>
+          <sc-if value="{{typing}}" hint-placeholder-val="{{ false }}"><span style="display: flex; gap: 5px; padding: 6px 0"><span style="width: 8px; height: 8px; border-radius: 4px; background: #9C2F5F; animation: blink 1s infinite"></span><span style="width: 8px; height: 8px; border-radius: 4px; background: #9C2F5F; animation: blink 1s .15s infinite"></span><span style="width: 8px; height: 8px; border-radius: 4px; background: #9C2F5F; animation: blink 1s .3s infinite"></span></span></sc-if>
+          <span ref="{{chatRef}}"></span>
+        </div>
+        <div style="padding: 8px 18px 22px; display: flex; flex-direction: column; gap: 10px; border-top: 1px solid #F0E6E6">
+          <div style="display: flex; gap: 8px; overflow-x: auto">
+            <sc-for list="{{suggestions}}" as="s" hint-placeholder-count="3"><button class="tap" onClick="{{s.pick}}" style="height: 38px; padding: 0 14px; border-radius: 19px; border: 1px solid #F0E6E6; background: #FFFFFF; color: #1F1A1C; font: 500 13px 'Geist', sans-serif; white-space: nowrap; flex-shrink: 0">{{s.label}}</button></sc-for>
+          </div>
+          <label style="display: flex; align-items: center; gap: 10px; height: 54px; padding: 0 6px 0 18px; border-radius: 27px; background: #1F1A1C">
+            <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Message Kai</span>
+            <input value="{{draft}}" onChange="{{onDraft}}" onKeyDown="{{onKey}}" placeholder="Ask anything about your day" style="flex: 1; min-width: 0; border: 0; background: transparent; font: 400 15px 'Geist', sans-serif; color: #FFFFFF; outline: none">
+            <button class="tap" onClick="{{sendDraft}}" aria-label="Send to Kai" style="width: 42px; height: 42px; border-radius: 50%; border: 0; background: #9C2F5F; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg></button>
+          </label>
+          <span style="font-size: 11px; color: #6E6367; text-align: center">Kai is an AI and can make mistakes. Not medical advice.</span>
+        </div>
+      </section>
+    </div>
+  </sc-if>
+
+<!-- ================= CHECK-IN SHEET ================= -->
+  <sc-if value="{{checkinOpen}}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; z-index: 30; display: flex; flex-direction: column; justify-content: flex-end">
+      <button class="fade" aria-label="Close" onClick="{{closeSheet}}" style="position: absolute; inset: 0; border: 0; background: rgba(31,26,28,0.45)"></button>
+      <section class="sheet" role="dialog" aria-label="Check in" style="position: relative; width: 100%; max-width: 620px; margin: 0 auto; background: #FBF6F4; border-radius: 30px 30px 0 0; padding: 10px 20px 26px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px">
+        <span style="align-self: center; width: 44px; height: 5px; border-radius: 3px; background: #E3D6D9"></span>
+        <div style="display: flex; justify-content: space-between; align-items: center"><h2 style="margin: 0; font-weight: 600; font-size: 24px; letter-spacing: -0.03em">{{checkQ}}</h2><button class="tap" onClick="{{closeSheet}}" aria-label="Close" style="width: 44px; height: 44px; border-radius: 50%; border: 0; background: #F0E6E6; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1F1A1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
+        <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px">
+          <sc-for list="{{sheetMoods}}" as="m" hint-placeholder-count="5"><button class="{{m.cls}}" onClick="{{m.pick}}" style="border: 0; background: transparent; padding: 4px 0; display: flex; flex-direction: column; align-items: center; gap: 8px; color: #1F1A1C; font: {{m.fw}} 13px 'Geist', sans-serif"><span style="width: 48px; height: 48px; border-radius: 50%; background: {{m.fill}}; outline: {{m.ring}}; outline-offset: 3px"></span>{{m.label}}</button></sc-for>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 10px"><span style="font-size: 14px; font-weight: 600">Anything else?</span>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{symptoms}}" as="s" hint-placeholder-count="6"><button class="tap" onClick="{{s.pick}}" style="height: 38px; padding: 0 14px; border-radius: 19px; border: 1px solid {{s.bd}}; background: {{s.bg}}; color: {{s.fg}}; font: 600 13px 'Geist', sans-serif">{{s.label}}</button></sc-for></div>
+        </div>
+        <button class="tap" onClick="{{saveCheckin}}" style="height: 56px; border-radius: 28px; border: 0; background: #9C2F5F; color: #FFFFFF; font: 600 16px 'Geist', sans-serif">Save check-in</button>
+      </section>
+    </div>
+  </sc-if>
+
+<!-- ================= STAGE SHEET ================= -->
+  <sc-if value="{{stageOpen}}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; z-index: 30; display: flex; flex-direction: column; justify-content: flex-end">
+      <button class="fade" aria-label="Close" onClick="{{closeSheet}}" style="position: absolute; inset: 0; border: 0; background: rgba(31,26,28,0.45)"></button>
+      <section class="sheet" role="dialog" aria-label="Life stage" style="position: relative; width: 100%; max-width: 620px; margin: 0 auto; background: #FBF6F4; border-radius: 30px 30px 0 0; padding: 10px 20px 26px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px">
+        <span style="align-self: center; width: 44px; height: 5px; border-radius: 3px; background: #E3D6D9"></span>
+        <div style="display: flex; justify-content: space-between; align-items: center"><h2 style="margin: 0; font-weight: 600; font-size: 24px; letter-spacing: -0.03em">Your life stage</h2><button class="tap" onClick="{{closeSheet}}" aria-label="Close" style="width: 44px; height: 44px; border-radius: 50%; border: 0; background: #F0E6E6; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1F1A1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
+        <span style="font-size: 14px; color: #6E6367; margin-top: -6px">Sokkai adapts every plan, session and meal to it.</span>
+        <sc-for list="{{stages}}" as="s" hint-placeholder-count="3">
+          <button class="tap" onClick="{{s.pick}}" style="display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: 22px; border: {{s.ring}}; background: #FFFFFF; text-align: left; color: #1F1A1C; font-family: 'Geist', sans-serif"><span style="width: 22px; height: 22px; border-radius: 50%; border: 2px solid #9C2F5F; box-sizing: border-box; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><span style="width: 10px; height: 10px; border-radius: 5px; background: {{s.dot}}"></span></span><span style="display: flex; flex-direction: column; gap: 2px"><b style="font-size: 16px; font-weight: 600">{{s.name}}</b><span style="font-size: 13px; color: #6E6367">{{s.desc}}</span></span></button>
+        </sc-for>
+      </section>
+    </div>
+  </sc-if>
+</div>
+</template>
+<script src="js/morphdom.min.js"></script>
+<script src="js/runtime.js"></script>
+<script>
+
+class Component extends DCLogic {
+constructor(props) {
+  super(props);
+  this.state = {
+    tab: 'home', view: null, sheet: null, stage: 'cycle', swapped: false,
+    mood: null, water: 5, lunch: false, dinner: false, moveDone: false, windDone: false,
+    symptoms: { Cramps: true }, sheetMood: null,
+    histMode: 'week', weekIdx: 1, histDay: 4, monthIdx: 1, monthDay: 13, histFilter: 'all',
+    exTab: 'foryou', moveCat: 'All', added: {},
+    sessionKey: 'mobility', running: false, step: 0, complete: false, saved: false,
+    chat: null, typing: false, draft: '',
+    toast: '', toastOn: false, periodLogged: false,
+    weekDay: 4, todayTab: 'mood'
+  };
+  this.timers = [];
+}
+componentWillUnmount() { this.timers.forEach(t => clearTimeout(t)); if (this.iv) clearInterval(this.iv); }
+later(fn, ms) { const t = setTimeout(fn, ms); this.timers.push(t); }
+toast(msg) {
+  this.setState({ toastOn: false });
+  this.later(() => this.setState({ toast: msg, toastOn: true }), 20);
+  this.later(() => this.setState({ toastOn: false }), 2300);
+}
+top() { if (this.scroller) this.scroller.scrollTop = 0; }
+go(patch) { this.setState(patch); this.later(() => this.top(), 0); }
+
+renderVals() {
+  const S = this.state, self = this;
+  const HOME = this.props.home ?? 'today';
+  const IMG = {
+    mat: 'img/m-mat-seated.jpg', soup: 'img/f-lentil-soup.jpg',
+    journal: 'img/ch-journal.jpg', breathe: 'img/p3-breathe.jpg',
+    preg: 'img/cf-pregnant.jpg', salmon: 'img/f-salmon.jpg',
+    sleep: 'img/s-side-sleep.jpg', hiker: 'img/cg-hiker.jpg',
+    calcium: 'img/f-calcium.jpg', mug: 'img/cd-mug.jpg',
+    calm: 'img/p5-calm.jpg', window: 'img/ca-window-stretch.jpg',
+    park: 'img/m-meditate-park.jpg', coast: 'img/cc-coast-walk.jpg',
+    bowl: 'img/f-bibimbap.jpg', curly: 'img/ce-curly-portrait.jpg'
+  };
+  const ACC = '#9C2F5F', INK = '#1F1A1C', MUT = '#6E6367', TINT = '#F6DDE7';
+
+  const SESS = {
+    mobility: { title: 'Gentle mobility', label: 'TODAY · PICKED FOR DAY 3', mins: 15, effort: 'Gentle', img: IMG.mat, pos: '51% 50%', moves: ['Cat-cow', 'Hip circles', "Child's pose", 'Twist', 'Bridge'], swap: true },
+    cramp: { title: 'Cramp relief', label: 'SWAPPED · EASIER ON CRAMPS', mins: 10, effort: 'Very gentle', img: IMG.window, pos: '50% 20%', moves: ['Knees to chest', 'Cat-cow', "Child's pose", 'Supine twist', 'Rest'] },
+    prenatal: { title: 'Pregnancy-safe stretch', label: 'TODAY · CLEARED BY YOUR MIDWIFE', mins: 15, effort: 'Gentle', img: IMG.preg, pos: '50% 40%', moves: ['Side stretch', 'Cat-cow', 'Hip circles', 'Supported squat', 'Rest on side'] },
+    walk: { title: 'Strong bones', label: 'TODAY · BONE HEALTH', mins: 20, effort: 'Moderate', img: IMG.hiker, pos: '50% 30%', moves: ['Easy warm-up', 'Brisk walk', 'Hill or stairs', 'Brisk walk', 'Cool-down'] },
+    breath: { title: 'Breathing for better sleep', label: 'TONIGHT · WIND DOWN', mins: 8, effort: 'Restful', img: IMG.breathe, pos: '30% 40%', moves: ['Settle in', 'Long exhale', 'Box breath', 'Body scan', 'Rest'] },
+    sidesleep: { title: 'Side-sleeping, made comfortable', label: 'TONIGHT · WIND DOWN', mins: 8, effort: 'Restful', img: IMG.sleep, pos: '40% 50%', moves: ['Pillow set-up', 'Long exhale', 'Hip release', 'Body scan', 'Rest'] },
+    cooldown: { title: 'Cool-down before bed', label: 'TONIGHT · WIND DOWN', mins: 8, effort: 'Restful', img: IMG.calm, pos: '68% 40%', moves: ['Cool the room', 'Slow breath', 'Neck release', 'Body scan', 'Rest'] },
+    strength: { title: 'Lower body flow', label: 'CYCLE-SYNCED STRENGTH · WEEK 2', mins: 25, effort: 'Moderate', img: IMG.park, pos: '70% 50%', moves: ['Squats', 'Glute bridge', 'Split squat', 'Side plank', 'Stretch'] },
+    calm: { title: 'Breath for calm', label: 'BREATHWORK · ANY TIME', mins: 8, effort: 'Restful', img: IMG.breathe, pos: '25% 35%', moves: ['Settle in', 'Box breath', 'Long exhale', 'Hum', 'Rest'] },
+    easywalk: { title: 'Easy walk', label: 'OUTDOORS · LOW EFFORT', mins: 20, effort: 'Easy', img: IMG.coast, pos: '50% 30%', moves: ['Easy pace', 'Look up', 'Steady pace', 'Easy pace', 'Stretch'] },
+    yoga: { title: 'Wind-down yoga', label: 'YOGA · BEFORE BED', mins: 12, effort: 'Gentle', img: IMG.calm, pos: '68% 40%', moves: ['Seated breath', 'Forward fold', 'Legs up the wall', 'Twist', 'Rest'] },
+    pilates: { title: 'Pilates core', label: 'PILATES · CORE', mins: 20, effort: 'Moderate', img: IMG.window, pos: '50% 25%', moves: ['Breathing', 'Dead bug', 'Bridge', 'Side lying', 'Stretch'] }
+  };
+  const STAGES = {
+    cycle: { chip: 'Cycle · Day 3 · Period', session: 'mobility', heroSub: '15 min · eases cramps', checkQ: 'How are you feeling?', lunch: 'Lentil soup', lunchImg: IMG.soup, readImg: IMG.journal, readLabel: 'READ · 6 MIN', readTitle: 'Your period, decoded', readWeeks: false, wind: 'breath', base: ['Breakfast', 'Vitamin D'], youLabel: 'CYCLE · PERIOD', youTitle: 'Day 3', youA: '11 Nov', youB: 'Fertile window ~20–26 Nov', youC: 'Next ~9 Dec', kaiSub: 'Knows your day 3 and your plan', name: 'Cycle', desc: 'Periods, cycle phases and what each one needs' },
+    pregnant: { chip: 'Pregnancy · Week 24', session: 'prenatal', heroSub: '15 min · cleared by your midwife', checkQ: 'How are you feeling?', lunch: 'Salmon & greens', lunchImg: IMG.salmon, readImg: '', readLabel: 'READ · 6 MIN', readTitle: "Week 24: what's changing", readWeeks: true, wind: 'sidesleep', base: ['Breakfast', 'Folic acid', 'Kick count'], youLabel: 'PREGNANCY · 2ND TRIMESTER', youTitle: 'Week 24', youA: 'Week 1', youB: '16 weeks to go', youC: 'Due ~1 Mar', kaiSub: 'Knows you are 24 weeks and your plan', name: 'Pregnancy', desc: 'Week by week, cleared for each trimester' },
+    meno: { chip: 'Menopause', session: 'walk', heroSub: '20 min · brisk walk', checkQ: 'How did you sleep?', lunch: 'Calcium bowl', lunchImg: IMG.calcium, readImg: IMG.mug, readLabel: 'READ · 5 MIN', readTitle: 'Cooler nights, fewer flushes', readWeeks: false, wind: 'cooldown', base: ['Breakfast', 'Vitamin D'], youLabel: 'MENOPAUSE', youTitle: '14 months', youA: 'Last period', youB: 'Hot flushes easing', youC: 'Since Sep 2025', kaiSub: 'Knows your symptoms and your plan', name: 'Menopause', desc: 'Sleep, bones, mood and hot flushes' }
+  };
+  const st = STAGES[S.stage];
+  const heroKey = (S.stage === 'cycle' && S.swapped) ? 'cramp' : st.session;
+  const hero = SESS[heroKey];
+  const MOODS = ['Rough', 'Low', 'Okay', 'Good', 'Bright'];
+  const MOOD_FILL = ['#F6DDE7', '#E7A3BF', '#C66A90', '#9C2F5F', '#7A2049'];
+
+  // ---------- navigation
+  const nav = (tab) => () => self.go({ tab, view: null });
+  const openSession = (key) => () => { if (self.iv) clearInterval(self.iv); self.go({ view: 'session', sessionKey: key, running: false, step: 0, complete: false, saved: false, sheet: null }); };
+  const openHistory = (mode, filter) => () => self.go({ view: 'history', histMode: mode, histFilter: filter || 'all', weekIdx: 1, histDay: 4, monthIdx: 1, monthDay: 13 });
+  const closeView = () => { if (self.iv) clearInterval(self.iv); self.go({ view: null, running: false }); };
+  const openSheet = (name) => () => self.setState({ sheet: name, sheetMood: S.mood });
+  const closeSheet = () => self.setState({ sheet: null });
+
+  // ---------- done today
+  const done = st.base.map(l => ({ label: l, cls: '' }));
+  if (S.mood !== null) done.push({ label: 'Check-in', cls: 'pop' });
+  if (S.lunch) done.push({ label: 'Lunch', cls: 'pop' });
+  if (S.moveDone) done.push({ label: hero.title, cls: 'pop' });
+  if (S.windDone) done.push({ label: 'Wind down', cls: 'pop' });
+  const total = st.base.length + 4;
+  const doneN = done.length;
+  const ringLen = 53.4, ringDash = (ringLen * Math.min(doneN / total, 1)).toFixed(1) + ' ' + ringLen;
+
+  const moodDots = MOODS.map((m, i) => ({
+    label: m, cls: S.mood === i ? 'tap pop' : 'tap',
+    bg: S.mood === i ? '#FFFFFF' : 'transparent',
+    pick: () => { self.setState({ mood: i }); self.toast('Check-in saved · ' + m); }
+  }));
+  const waterBars = Array.from({ length: 8 }, (_, i) => ({ bg: i < S.water ? ACC : '#F0E6E6' }));
+  const addWater = () => { if (S.water >= 8) { self.toast('Goal reached. Nice!'); return; } const w = S.water + 1; self.setState({ water: w }); self.toast(w >= 8 ? 'Water goal reached' : 'Glass added · ' + w + ' of 8'); };
+  const toggleLunch = () => { self.setState({ lunch: !S.lunch }); self.toast(S.lunch ? 'Lunch un-logged' : 'Lunch logged · ' + st.lunch); };
+
+  // ---------- session
+  const sess = SESS[S.sessionKey];
+  const steps = sess.moves.map((m, i) => {
+    const active = S.running || S.step > 0 || S.complete;
+    const cur = active && !S.complete && i === S.step;
+    const past = S.complete || (active && i < S.step);
+    return { n: '0' + (i + 1), name: m, bg: cur ? ACC : (past ? '#E7A3BF' : (i % 2 ? '#F1E4E8' : TINT)), fg: cur ? '#FFFFFF' : INK, nfg: cur ? '#F7D4E2' : ACC, cls: cur ? 'pulse' : '' };
+  });
+  const startSession = () => {
+    if (S.complete) { closeView(); return; }
+    if (S.running) { clearInterval(self.iv); self.setState({ running: false }); return; }
+    self.setState({ running: true });
+    if (self.iv) clearInterval(self.iv);
+    self.iv = setInterval(() => {
+      const s = self.state;
+      if (s.step >= sess.moves.length - 1) {
+        clearInterval(self.iv);
+        const patch = { running: false, complete: true, step: sess.moves.length };
+        if (s.sessionKey === heroKey) patch.moveDone = true;
+        if (s.sessionKey === st.wind) patch.windDone = true;
+        self.setState(patch);
+        self.toast('Session complete · logged to today');
+      } else self.setState({ step: s.step + 1 });
+    }, 1800);
+  };
+  const progress = Math.round((S.complete ? 1 : S.step / sess.moves.length) * 100) + '%';
+  const primaryLabel = S.complete ? 'Done · back' : (S.running ? 'Pause' : (S.step > 0 ? 'Resume' : 'Start · ' + sess.mins + ' min'));
+  const nowMove = S.complete ? 'All moves done' : (S.running || S.step > 0 ? 'Now: ' + sess.moves[Math.min(S.step, sess.moves.length - 1)] : sess.moves.length + ' moves · about ' + sess.mins + ' min');
+  const swapSession = () => { self.setState({ swapped: true, sessionKey: 'cramp', running: false, step: 0, complete: false }); if (self.iv) clearInterval(self.iv); self.toast('Swapped to Cramp relief'); };
+  const notToday = () => { closeView(); self.toast('Skipped for today. Kai will adjust.'); };
+  const toggleSave = () => { self.setState({ saved: !S.saved }); self.toast(S.saved ? 'Removed from saved' : 'Saved'); };
+
+  // ---------- history: week
+  const WEEKS = [
+    { label: '2 – 8 November', days: [2, 3, 4, 5, 6, 7, 8], today: -1, period: false,
+      mood: [3, 3, 4, 4, 3, 3, 2], sleep: ['7.2', '7.5', '7.0', '7.4', '6.9', '8.1', '7.6'], water: [6, 7, 8, 7, 6, 5, 7], move: ['d', 'd', 'r', 'd', 'd', 'r', 'd'], food: [3, 3, 3, 2, 3, 3, 3], body: [0, 0, 0, 0, 0, 1, 1] },
+    { label: '9 – 15 November', days: [9, 10, 11, 12, 13, 14, 15], today: 4, period: true,
+      mood: [3, 2, 1, 1, null, null, null], sleep: ['7.4', '7.1', '6.2', '6.5', '6.8', '', ''], water: [7, 8, 5, 6, null, null, null], move: ['d', 'd', 'r', 'd', null, 'p', 'p'], food: [3, 3, 2, 3, null, null, null], body: [0, 0, 1, 1, 1, 0, 0] }
+  ];
+  const W = WEEKS[S.weekIdx];
+  const tdMood = S.mood, tdFood = 1 + (S.lunch ? 1 : 0) + (S.dinner ? 1 : 0);
+  const DL = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+  const DAYNAME = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  const isFuture = (i) => W.today >= 0 && i > W.today;
+  const histDays = W.days.map((n, i) => {
+    const sel = i === S.histDay, fut = isFuture(i);
+    return { d: DL[i], n, bg: sel ? ACC : 'transparent', fg: sel ? '#FFFFFF' : (fut ? MUT : INK), lfg: sel ? '#F7D4E2' : MUT, pick: () => self.setState({ histDay: i }) };
+  });
+  const dot = { w: '6px', h: '6px', r: '3px', bg: '#EADDE1', bd: '0', fg: INK, txt: '', isBar: false, isCheck: false, isZap: false, fill: '0%' };
+  const mk = (o) => Object.assign({}, dot, o);
+  const selCol = (i) => i === S.histDay ? '#FBEFF3' : 'transparent';
+  const rowCells = (key) => W.days.map((_, i) => {
+    let c;
+    const fut = isFuture(i), today = i === W.today;
+    if (key === 'mood') { const v = today ? tdMood : W.mood[i]; c = (v === null || v === undefined) ? mk({}) : mk({ w: '20px', h: '20px', r: '50%', bg: MOOD_FILL[v] }); }
+    if (key === 'sleep') { const v = W.sleep[i]; c = v ? mk({ w: 'auto', h: 'auto', r: '0', bg: 'transparent', txt: v }) : mk({}); }
+    if (key === 'water') { const v = today ? S.water : W.water[i]; c = (v === null || v === undefined) ? mk({}) : mk({ w: '14px', h: '24px', r: '4px', bg: '#F3E9EA', isBar: true, fill: Math.round(v / 8 * 100) + '%' }); }
+    if (key === 'move') { let v = today ? (S.moveDone ? 'd' : 'p') : W.move[i]; if (v === 'd') c = mk({ w: '20px', h: '20px', r: '50%', bg: ACC, isCheck: true }); else if (v === 'r') c = mk({ w: '18px', h: '2px', r: '1px', bg: '#E3D6D9' }); else if (v === 'p') c = mk({ w: '20px', h: '20px', r: '50%', bg: 'transparent', bd: '2px solid ' + ACC }); else c = mk({}); }
+    if (key === 'food') { const v = today ? tdFood : W.food[i]; c = (v === null || v === undefined || fut) ? mk({}) : mk({ w: 'auto', h: 'auto', r: '0', bg: 'transparent', txt: v + '/3' }); }
+    if (key === 'body') { c = W.body[i] ? mk({ w: '22px', h: '22px', r: '50%', bg: TINT, isZap: true }) : mk({}); }
+    c.col = selCol(i);
+    return c;
+  });
+  const ROWS = [['mood', 'Mood'], ['sleep', 'Sleep'], ['water', 'Water'], ['move', 'Move'], ['food', 'Food'], ['body', 'Body']];
+  const fmap = { mood: ['mood'], move: ['move'], food: ['food'], water: ['water'] };
+  const histRows = ROWS.filter(r => S.histFilter === 'all' || (fmap[S.histFilter] || []).includes(r[0]))
+    .map(r => ({ key: r[0], label: r[1], cells: rowCells(r[0]), isMood: r[0] === 'mood', isSleep: r[0] === 'sleep', isWater: r[0] === 'water', isMove: r[0] === 'move', isFood: r[0] === 'food', isBody: r[0] === 'body' }));
+  // day log entries
+  const di = S.histDay, dfut = isFuture(di), dtoday = di === W.today;
+  const ent = (type, time, title, val, note) => ({ type, time, title, val, note: note || '', hasNote: !!note, isMood: type === 'mood', isSleep: type === 'sleep', isFood: type === 'food', isPill: type === 'pill', isWater: type === 'water', isMove: type === 'move' });
+  let logs = [];
+  if (!dfut) {
+    logs.push(ent('sleep', 'Last night', 'Sleep', (W.sleep[di] ? (Math.floor(parseFloat(W.sleep[di])) + 'h ' + Math.round((parseFloat(W.sleep[di]) % 1) * 60) + 'm') : '6h 50m'), 'From Apple Health'));
+    const mv = dtoday ? tdMood : W.mood[di];
+    if (mv !== null && mv !== undefined) logs.push(ent('mood', dtoday ? 'Just now' : '8:10 AM', 'Mood', MOODS[mv], W.body[di] ? 'Mild cramps' : ''));
+    logs.push(ent('food', '8:30 AM', 'Breakfast', 'Oats, berries & seeds'));
+    if (dtoday && S.lunch) logs.push(ent('food', '1:00 PM', 'Lunch', st.lunch));
+    if (!dtoday) logs.push(ent('food', '1:00 PM', 'Lunch', ['Lentil soup', 'Chicken salad', 'Grain bowl', 'Egg & greens bowl', 'Lentil soup', 'Pasta', 'Soup'][di]));
+    logs.push(ent('pill', '9:00 AM', 'Supplement', 'Vitamin D'));
+    const mvd = dtoday ? (S.moveDone ? 'd' : null) : W.move[di];
+    if (mvd === 'd') logs.push(ent('move', '6:00 PM', 'Move', dtoday ? hero.title : ['Strength', 'Strength', '', 'Walk · 30 min', '', '', 'Walk'][di] || 'Session'));
+    const wv = dtoday ? S.water : W.water[di];
+    logs.push(ent('water', dtoday ? 'So far' : 'Total', 'Water', wv + ' of 8 glasses'));
+  }
+  const dayTitle = DAYNAME[di] + ' ' + W.days[di];
+  const cycDay = (W.days[di] >= 11) ? (W.days[di] - 10) : (W.days[di] + 18);
+  const dayLabel = (dtoday ? 'TODAY · ' : '') + 'CYCLE DAY ' + cycDay;
+  const histChips = [['all', 'All'], ['mood', 'Mood'], ['move', 'Move'], ['food', 'Food'], ['water', 'Water']].map(([k, l]) => ({ label: l, bg: S.histFilter === k ? INK : '#FFFFFF', fg: S.histFilter === k ? '#FFFFFF' : INK, bd: S.histFilter === k ? INK : '#F0E6E6', pick: () => self.setState({ histFilter: k }) }));
+
+  // ---------- history: month
+  const MONTHS = [
+    { name: 'October 2026', y: 2026, m: 9, period: [14, 18], fertile: [23, 29], loggedTo: 31, sum: ['Mostly good', '12 sessions', '7 of 8', '7h 12m'] },
+    { name: 'November 2026', y: 2026, m: 10, period: [11, 15], fertile: [20, 26], loggedTo: 13, sum: ['Mostly okay', '9 sessions', '6 of 8', '6h 58m'] }
+  ];
+  const M = MONTHS[S.monthIdx];
+  const first = new Date(M.y, M.m, 1), lead = (first.getDay() + 6) % 7, dim = new Date(M.y, M.m + 1, 0).getDate(), prevDim = new Date(M.y, M.m, 0).getDate();
+  const dotCols = { mood: ACC, move: '#C66A90', food: '#E7A3BF', water: '#B65C82' };
+  const monthCells = [];
+  for (let i = 0; i < 42; i++) {
+    const d = i - lead + 1;
+    if (d < 1 || d > dim) { monthCells.push({ n: d < 1 ? prevDim + d : d - dim, out: true, fg: '#BBAEB3', bg: 'transparent', bd: '0', fw: '400', dots: [], pick: () => {} }); continue; }
+    const isToday = S.monthIdx === 1 && d === 13, sel = d === S.monthDay;
+    const inP = d >= M.period[0] && d <= M.period[1], inF = d >= M.fertile[0] && d <= M.fertile[1];
+    let bg = 'transparent', fg = d <= M.loggedTo ? INK : MUT, bd = '0', fw = '400';
+    if (inP) { bg = TINT; fg = '#7A2049'; fw = '600'; }
+    if (inF) bd = '1.5px dashed #C66A90';
+    if (isToday) { bg = ACC; fg = '#FFFFFF'; fw = '700'; bd = '0'; }
+    if (sel && !isToday) { bd = '2px solid ' + INK; }
+    let dots = [];
+    if (d <= M.loggedTo) {
+      const kinds = S.histFilter === 'all' ? ['mood', 'move', 'food'].slice(0, d % 3 ? 3 : 2) : ((d % 2 || S.histFilter !== 'move') ? [S.histFilter] : []);
+      dots = kinds.map(k => ({ c: dotCols[k] }));
+    }
+    monthCells.push({ n: d, out: false, fg, bg, bd, fw, dots, pick: () => self.setState({ monthDay: d }) });
+  }
+  const md = S.monthDay, mdDate = new Date(M.y, M.m, md);
+  const mdName = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][mdDate.getDay()];
+  const pStart = new Date(M.y, M.m, M.period[0]);
+  let cd = Math.round((mdDate - pStart) / 864e5) + 1; if (cd < 1) cd += 28;
+  const mdLogged = md <= M.loggedTo;
+  const mdSummary = !mdLogged ? 'Nothing logged yet · plan ready' : (S.monthIdx === 1 && md === 13 ? ('Mood ' + (S.mood === null ? 'not logged' : MOODS[S.mood].toLowerCase()) + ' · ' + S.water + ' of 8 water · ' + tdFood + ' meal' + (tdFood > 1 ? 's' : '') + ' · Vitamin D') : ['Mood okay · 7 of 8 water · 3 meals', 'Mood good · 6 of 8 water · walk', 'Mood low · 5 of 8 water · 3 meals'][md % 3]);
+
+  // ---------- explore
+  const sessCard = (k) => ({ key: k, title: SESS[k].title, meta: SESS[k].label.split(' · ')[0].charAt(0) + SESS[k].label.split(' · ')[0].slice(1).toLowerCase(), mins: SESS[k].mins + ' min', img: SESS[k].img, pos: SESS[k].pos, open: openSession(k) });
+  const suggested = ['cramp', 'calm', 'easywalk', 'yoga'].map(sessCard);
+  const CATS = { All: ['strength', 'mobility', 'pilates', 'easywalk', 'yoga', 'calm', 'cramp', 'walk'], Strength: ['strength', 'walk', 'pilates'], Mobility: ['mobility', 'cramp', 'yoga'], Walk: ['easywalk', 'walk'], Breath: ['calm', 'breath'] };
+  const moveCats = Object.keys(CATS).map(c => ({ label: c, bg: S.moveCat === c ? INK : '#FFFFFF', fg: S.moveCat === c ? '#FFFFFF' : INK, bd: S.moveCat === c ? INK : '#F0E6E6', pick: () => self.setState({ moveCat: c }) }));
+  const moveList = CATS[S.moveCat].map(sessCard);
+  const RECIPES = [
+    { k: 'lentil', name: 'Lentil soup', meta: 'Iron · 25 min', img: IMG.soup },
+    { k: 'salmon', name: 'Salmon & greens', meta: 'Omega-3 · 20 min', img: IMG.salmon },
+    { k: 'calcium', name: 'Calcium bowl', meta: 'Calcium · 10 min', img: IMG.calcium },
+    { k: 'bowl', name: 'Egg & greens bowl', meta: 'Iron · 15 min', img: IMG.bowl }
+  ];
+  const recipes = RECIPES.map(r => { const on = !!S.added[r.k]; return Object.assign({}, r, { btn: on ? 'Added' : 'Add to plan', bbg: on ? ACC : '#FFFFFF', bfg: on ? '#FFFFFF' : ACC, toggle: () => { const a = Object.assign({}, S.added); a[r.k] = !on; self.setState({ added: a }); self.toast(on ? 'Removed from your plan' : r.name + ' added to your plan'); } }); });
+  const exTabs = [['foryou', 'For you'], ['move', 'Move'], ['nourish', 'Nourish']].map(([k, l]) => ({ k, label: l, on: S.exTab === k }));
+  const exStyle = (k) => S.exTab === k ? { bg: INK, fg: '#FFFFFF', bd: INK } : { bg: '#FFFFFF', fg: INK, bd: '#F0E6E6' };
+  const meals = [
+    { label: 'Breakfast', name: 'Oats, berries & seeds', img: '', done: true, toggle: () => self.toast('Breakfast already logged') },
+    { label: '1 PM · Lunch', name: st.lunch, img: st.lunchImg, done: S.lunch, toggle: toggleLunch },
+    { label: '7 PM · Dinner', name: 'Salmon & greens', img: IMG.salmon, done: S.dinner, toggle: () => { self.setState({ dinner: !S.dinner }); self.toast(S.dinner ? 'Dinner un-logged' : 'Dinner logged'); } }
+  ].map(m => Object.assign(m, { hasImg: !!m.img, noImg: !m.img }));
+
+  // ---------- kai
+  const intro = S.stage === 'cycle'
+    ? [{ me: true, text: 'I have cramps. Should I still do my session?' }, { me: false, text: 'Yes, but swap it for something softer. Gentle movement and warmth usually ease cramps. Stop if the pain gets sharper.', card: !S.swapped }]
+    : [{ me: false, text: S.stage === 'pregnant' ? "Hi Kodx. You're 24 weeks. Ask me anything about today's plan, food or sleep." : 'Hi Kodx. Ask me anything about sleep, hot flushes, food or your plan.' }];
+  const chat = (S.chat || intro).map(m => ({ text: m.text, me: !!m.me, kai: !m.me, card: !!m.card, cls: m.fresh ? 'au' : '' }));
+  const REPLIES = [
+    [/eat|food|dinner|lunch|hungry/i, 'Something warm with iron tonight: lentils, spinach or salmon. Your plan already has Salmon & greens at 7 PM.'],
+    [/sleep|tired|night/i, 'Keep the room cool and dim, and try the 8-minute breathing session at 9:30. Short, steady routines help most on period days.'],
+    [/plan|change|move|tuesday|why/i, "I kept your period days gentle and moved strength to Tuesday, when your energy usually comes back. You can undo it from Today."],
+    [/cramp|pain|hurt/i, 'Warmth and gentle movement usually help. If the pain is sharp, sudden or with fever, please contact a doctor.'],
+    [/./, "Got it. I'll factor that into today's plan. Anything else on your mind?"]
+  ];
+  const send = (txt) => {
+    const t = (txt || '').trim(); if (!t) return;
+    const base = (self.state.chat || intro).map(m => Object.assign({}, m, { fresh: false }));
+    self.setState({ chat: base.concat([{ me: true, text: t, fresh: true }]), draft: '', typing: true });
+    self.later(() => { if (self.chatEnd) self.chatEnd.scrollIntoView({ behavior: 'smooth' }); }, 30);
+    const reply = REPLIES.find(r => r[0].test(t))[1];
+    self.later(() => {
+      const cur = (self.state.chat || []).map(m => Object.assign({}, m, { fresh: false }));
+      self.setState({ chat: cur.concat([{ me: false, text: reply, fresh: true }]), typing: false });
+      self.later(() => { if (self.chatEnd) self.chatEnd.scrollIntoView({ behavior: 'smooth' }); }, 30);
+    }, 1100);
+  };
+  const suggestions = ['What to eat tonight', 'Sleeping better', 'Change my plan'].map(s => ({ label: s, pick: () => send(s) }));
+  const openWhy = () => { self.setState({ sheet: 'kai' }); self.later(() => send('Why did you change my week?'), 350); };
+  const kaiSwap = () => { self.setState({ swapped: true, sheet: null, chat: null }); self.toast('Swapped to Cramp relief'); };
+
+  // ---------- check-in sheet
+  const sheetMoods = MOODS.map((m, i) => ({ label: m, fill: MOOD_FILL[i], ring: S.sheetMood === i ? '3px solid ' + INK : '3px solid transparent', fw: S.sheetMood === i ? '700' : '500', cls: S.sheetMood === i ? 'tap pop' : 'tap', pick: () => self.setState({ sheetMood: i }) }));
+  const SYM = ['Cramps', 'Tired', 'Bloated', 'Headache', 'Calm', 'Teary'];
+  const symptoms = SYM.map(s => { const on = !!S.symptoms[s]; return { label: s, bg: on ? ACC : '#FFFFFF', fg: on ? '#FFFFFF' : INK, bd: on ? ACC : '#F0E6E6', pick: () => { const o = Object.assign({}, S.symptoms); o[s] = !on; self.setState({ symptoms: o }); } }; });
+  const saveCheckin = () => { if (S.sheetMood === null) { self.toast('Pick how you feel first'); return; } self.setState({ mood: S.sheetMood, sheet: null }); self.toast('Check-in saved · ' + MOODS[S.sheetMood]); };
+
+  // ---------- stage sheet
+  const stages = ['cycle', 'pregnant', 'meno'].map(k => ({ name: STAGES[k].name, desc: STAGES[k].desc, on: S.stage === k, ring: S.stage === k ? '2px solid ' + ACC : '1px solid #F0E6E6', dot: S.stage === k ? ACC : 'transparent', pick: () => { self.setState({ stage: k, sheet: null, swapped: false, chat: null, moveDone: false, windDone: false }); self.toast('Showing ' + STAGES[k].name.toLowerCase()); } }));
+
+  // ---------- week home (option B)
+  const WK = [
+    { d: 'Mon', n: 9, cyc: 'Day 27', phase: 'Before period', score: 74, mood: ['Good', 'd'], move: ['Strength · done', 'd'], food: ['3 of 3 meals', 'd'] },
+    { d: 'Tue', n: 10, cyc: 'Day 28', phase: 'Before period', score: 70, mood: ['Okay', 'd'], move: ['Strength · moved here', 'd'], food: ['3 of 3 meals', 'd'] },
+    { d: 'Wed', n: 11, cyc: 'Day 1', phase: 'Period', score: 58, mood: ['Low', 'd'], move: ['Rest day', 'd'], food: ['2 of 3 meals', 'd'] },
+    { d: 'Thu', n: 12, cyc: 'Day 2', phase: 'Period', score: 55, mood: ['Low', 'd'], move: ['Walk · 30 min', 'd'], food: ['3 of 3 meals', 'd'] },
+    { d: 'Fri', n: 13, cyc: 'Day 3', phase: 'Period', score: 61 },
+    { d: 'Sat', n: 14, cyc: 'Day 4', phase: 'Period', score: null, mood: ['Check in', 'p'], move: ['Yoga · 10 AM', 'p'], food: ['Lentil soup · 1 PM', 'p'] },
+    { d: 'Sun', n: 15, cyc: 'Day 5', phase: 'Period', score: null, mood: ['Check in', 'p'], move: ['Walk · 11 AM', 'p'], food: ['Salmon · 7 PM', 'p'] }
+  ];
+  const wkStrip = WK.map((x, i) => { const sel = i === S.weekDay; return { d: x.d, n: x.n, bg: sel ? ACC : 'transparent', fg: sel ? '#FFFFFF' : (i > 4 ? MUT : INK), lfg: sel ? '#F7D4E2' : MUT, cls: sel ? 'tap pop' : 'tap', pick: () => self.setState({ weekDay: i }) }; });
+  const wsel = WK[S.weekDay];
+  const isWToday = S.weekDay === 4;
+  const stat = (k) => k === 'd' ? { isDone: true, isNext: false, isTodo: false } : (k === 'n' ? { isDone: false, isNext: true, isTodo: false } : { isDone: false, isNext: false, isTodo: true });
+  const wkRows = isWToday ? [
+    Object.assign({ label: 'Mood', val: S.mood === null ? 'Not logged yet' : MOODS[S.mood], isMood: true, isMove: false, isFood: false, act: openSheet('checkin') }, stat(S.mood === null ? 'n' : 'd')),
+    Object.assign({ label: 'Move', val: S.moveDone ? hero.title + ' · done' : 'Mobility · 3 PM', isMood: false, isMove: true, isFood: false, act: openSession(heroKey) }, stat(S.moveDone ? 'd' : (S.mood === null ? 't' : 'n'))),
+    Object.assign({ label: 'Nourish', val: S.dinner ? '2 of 2 · all logged' : '1 of 2 · dinner 7 PM', isMood: false, isMove: false, isFood: true, act: () => self.setState({ todayTab: 'nourish' }) }, stat(S.dinner ? 'd' : 't'))
+  ] : [
+    Object.assign({ label: 'Mood', val: wsel.mood[0], isMood: true, isMove: false, isFood: false, act: openHistory('week') }, stat(wsel.mood[1])),
+    Object.assign({ label: 'Move', val: wsel.move[0], isMood: false, isMove: true, isFood: false, act: openHistory('week') }, stat(wsel.move[1])),
+    Object.assign({ label: 'Nourish', val: wsel.food[0], isMood: false, isMove: false, isFood: true, act: openHistory('week') }, stat(wsel.food[1]))
+  ];
+  const wScore = isWToday ? Math.min(61 + (S.mood !== null ? 4 : 0) + (S.moveDone ? 6 : 0) + (S.dinner ? 3 : 0), 100) : wsel.score;
+  const wHasScore = wScore !== null && wScore !== undefined;
+  const wRing = wHasScore ? ((182.2 * wScore / 100).toFixed(1) + ' 182.2') : '0 182.2';
+  const tt = (k) => S.todayTab === k ? { bg: ACC, fg: '#FFFFFF', sw: '#FFFFFF' } : { bg: 'transparent', fg: MUT, sw: 'currentColor' };
+
+  return {
+    scrollRef: (el) => { self.scroller = el; }, chatRef: (el) => { self.chatEnd = el; },
+    isHomeToday: S.tab === 'home' && !S.view && HOME !== 'week', isHomeWeek: S.tab === 'home' && !S.view && HOME === 'week',
+    isExplore: S.tab === 'explore' && !S.view, isYou: S.tab === 'you' && !S.view,
+    isSession: S.view === 'session', isHistory: S.view === 'history', showDock: !S.view,
+    homeLabel: HOME === 'week' ? 'Week' : 'Today',
+    navHome: nav('home'), navExplore: nav('explore'), navYou: nav('you'),
+    n0c: S.tab === 'home' ? INK : MUT, n0w: S.tab === 'home' ? '600' : '500', n0s: S.tab === 'home' ? ACC : 'currentColor',
+    n1c: S.tab === 'explore' ? INK : MUT, n1w: S.tab === 'explore' ? '600' : '500', n1s: S.tab === 'explore' ? ACC : 'currentColor',
+    n2c: S.tab === 'you' ? INK : MUT, n2w: S.tab === 'you' ? '600' : '500', n2s: S.tab === 'you' ? ACC : 'currentColor',
+    kaiPlaceholder: S.tab === 'explore' ? 'Find me a program for…' : (S.tab === 'you' ? 'Ask about your patterns' : (HOME === 'week' ? 'Ask anything about your week' : 'Ask anything about your day')),
+    openKai: openSheet('kai'), openCheckin: openSheet('checkin'), openStage: openSheet('stage'), closeSheet,
+    kaiOpen: S.sheet === 'kai', checkinOpen: S.sheet === 'checkin', stageOpen: S.sheet === 'stage',
+    toastOn: S.toastOn, toast: S.toast,
+    // today
+    st, hero, heroKey, openHero: openSession(heroKey), openWind: openSession(st.wind), windTitle: SESS[st.wind].title, windImg: SESS[st.wind].img, windPos: SESS[st.wind].pos, windMins: SESS[st.wind].mins + ' min',
+    heroLabel: S.moveDone ? 'DONE · MOVE' : (S.swapped && S.stage === 'cycle' ? 'SWAPPED · MOVE' : 'NOW · MOVE'), heroSub: S.swapped && S.stage === 'cycle' ? '10 min · easier on cramps' : st.heroSub,
+    heroBtnBg: S.moveDone ? '#F6DDE7' : ACC, heroDone: S.moveDone, heroTodo: !S.moveDone,
+    moodDots, moodLogged: S.mood !== null, moodNone: S.mood === null, moodText: S.mood === null ? '' : MOODS[S.mood],
+    water: S.water, waterBars, addWater, waterBtn: S.water >= 8 ? 'Goal reached' : '+ Glass',
+    toggleLunch, lunchBtn: S.lunch ? 'Logged' : 'Log',
+    readImg: !st.readWeeks, readWeeks: st.readWeeks,
+    done, doneCount: doneN + ' of ' + total + ' done', ringDash,
+    histAll: openHistory('week'), histMood: openHistory('week', 'mood'), histWater: openHistory('week', 'water'), histMonth: openHistory('month'),
+    // session
+    sess, steps, progress, primaryLabel, nowMove, startSession, swapSession, notToday, closeView, toggleSave,
+    canSwap: !!sess.swap && !S.running && S.step === 0 && !S.complete, isComplete: S.complete, notComplete: !S.complete, savedFill: S.saved ? ACC : 'none', sessMins: sess.mins, sessEffort: sess.effort, sessMoves: sess.moves.length,
+    // history
+    isWeekMode: S.histMode === 'week', isMonthMode: S.histMode === 'month',
+    toWeek: () => self.setState({ histMode: 'week' }), toMonth: () => self.setState({ histMode: 'month' }),
+    hwBg: S.histMode === 'week' ? INK : 'transparent', hwFg: S.histMode === 'week' ? '#FFFFFF' : INK,
+    hmBg: S.histMode === 'month' ? INK : 'transparent', hmFg: S.histMode === 'month' ? '#FFFFFF' : INK,
+    rangeLabel: S.histMode === 'week' ? W.label : M.name,
+    prevRange: () => S.histMode === 'week' ? self.setState({ weekIdx: 0, histDay: 6 }) : self.setState({ monthIdx: 0, monthDay: 14 }),
+    nextRange: () => { if ((S.histMode === 'week' ? S.weekIdx : S.monthIdx) === 1) { self.toast("That's in the future"); return; } S.histMode === 'week' ? self.setState({ weekIdx: 1, histDay: 4 }) : self.setState({ monthIdx: 1, monthDay: 13 }); },
+    prevC: (S.histMode === 'week' ? S.weekIdx : S.monthIdx) === 0 ? '#C7B8BD' : INK, nextC: (S.histMode === 'week' ? S.weekIdx : S.monthIdx) === 1 ? '#C7B8BD' : INK,
+    histDays, histRows, showPeriod: W.period, histChips, logs, hasLogs: logs.length > 0, noLogs: logs.length === 0, dayTitle, dayLabel,
+    kaiNote: S.weekIdx === 1 ? 'Your mood dipped on days 1–3, like last month. It usually lifts by day 5.' : 'Your best week this month: steady sleep and 5 sessions. Energy was high before your period.',
+    monthCells, mdNum: md, mdTitle: mdName + ' · cycle day ' + cd, mdSummary, mdBg: (S.monthIdx === 1 && md === 13) ? ACC : TINT, mdFg: (S.monthIdx === 1 && md === 13) ? '#FFFFFF' : '#7A2049',
+    openMdWeek: () => { if (S.monthIdx === 1 && md >= 9 && md <= 15) self.setState({ histMode: 'week', weekIdx: 1, histDay: md - 9 }); else if (S.monthIdx === 1 && md >= 2 && md <= 8) self.setState({ histMode: 'week', weekIdx: 0, histDay: md - 2 }); else self.toast('Week view covers 2–15 Nov in this prototype'); },
+    sum1: M.sum[0], sum2: M.sum[1], sum3: M.sum[2], sum4: M.sum[3], monthTitle: M.name.split(' ')[0] + (S.monthIdx === 1 ? ' so far' : ''),
+    // explore
+    exFor: S.exTab === 'foryou', exMove: S.exTab === 'move', exNourish: S.exTab === 'nourish',
+    t0: exStyle('foryou'), t1: exStyle('move'), t2: exStyle('nourish'),
+    toFor: () => self.setState({ exTab: 'foryou' }), toMove: () => self.setState({ exTab: 'move' }), toNourish: () => self.setState({ exTab: 'nourish' }),
+    openStrength: openSession('strength'), suggested, moveCats, moveList, recipes, meals, mealsDone: [true, S.lunch, S.dinner].filter(Boolean).length + ' of 3 today',
+    // you
+    stageCycle: S.stage === 'cycle', stagePreg: S.stage === 'pregnant', stageMeno: S.stage === 'meno',
+    logPeriod: () => { self.setState({ periodLogged: !S.periodLogged }); self.toast(S.periodLogged ? 'Period log removed' : 'Period logged for today'); },
+    periodBtn: S.periodLogged ? 'Logged today' : (S.stage === 'cycle' ? 'Log period' : (S.stage === 'pregnant' ? 'Log symptom' : 'Log a flush')),
+    periodBg: S.periodLogged ? '#F6DDE7' : ACC, periodFg: S.periodLogged ? '#7A2049' : '#FFFFFF',
+    movesWeek: (S.moveDone ? 2 : 1) + ' of 3 sessions',
+    // kai
+    chat, typing: S.typing, suggestions, draft: S.draft, kaiSwap, openWhy,
+    onDraft: (e) => self.setState({ draft: e.target.value }), onKey: (e) => { if (e.key === 'Enter') send(self.state.draft); }, sendDraft: () => send(self.state.draft),
+    // checkin
+    sheetMoods, symptoms, saveCheckin, checkQ: st.checkQ,
+    // stage
+    stages,
+    // week home
+    wkStrip, wkRows, wDay: wsel.cyc, wPhase: wsel.phase, wDate: (isWToday ? 'Today · ' : '') + ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'][S.weekDay] + ' ' + wsel.n,
+    wScore: wHasScore ? wScore : '–', wRing, wScoreLabel: wHasScore ? 'KAI SCORE' : 'PLANNED',
+    tabMood: S.todayTab === 'mood', tabMove: S.todayTab === 'move', tabFood: S.todayTab === 'nourish',
+    ttm: tt('mood'), ttv: tt('move'), ttf: tt('nourish'),
+    toTMood: () => self.setState({ todayTab: 'mood' }), toTMove: () => self.setState({ todayTab: 'move' }), toTFood: () => self.setState({ todayTab: 'nourish' }),
+    dinnerBtn: S.dinner ? 'Logged · undo' : 'Log dinner', toggleDinner: () => { self.setState({ dinner: !S.dinner }); self.toast(S.dinner ? 'Dinner un-logged' : 'Dinner logged · Salmon & greens'); },
+    checkBtn: S.mood === null ? 'Check in' : 'Logged: ' + MOODS[S.mood] + ' · change'
+  };
+}
+}
+
+
+mountPrototype(Component, {"home": "today"});
+</script>
+</body>
+</html>
